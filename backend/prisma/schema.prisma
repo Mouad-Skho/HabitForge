@@ -11,5 +11,432 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")   // pooled (runtime)
-  directUrl = env("DIRECT_URL")     // direct (migrations)
+  directUrl = env("DIRECT_URL")     // direct (migrations)  
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------
+// Enums (replace the TEXT + CHECK ... IN (...) columns)
+// ---------------------------------------------------------------------
+enum GlobalRole {
+  USER
+  ADMIN
+}
+
+enum WorkspaceRole {
+  MEMBER
+  COACH
+}
+
+enum MemberStatus {
+  ACTIVE
+  LEFT
+  REMOVED
+}
+
+enum AssignmentInitiator {
+  ADMIN
+  COACH
+}
+
+enum AssignmentStatus {
+  PENDING
+  ACTIVE
+  ENDED
+  REJECTED
+}
+
+enum HabitFrequency {
+  DAILY
+  SELECTED_DAYS
+}
+
+enum PreferredTime {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+enum HabitStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum StarterActionSource {
+  AI
+  TEMPLATE
+  USER
+}
+
+enum CheckInStatus {
+  STARTER_COMPLETED
+  FULL_COMPLETED
+  MISSED
+  SKIPPED
+  SCHEDULED_OFF
+}
+
+// Subset of CheckInStatus allowed in a late check-in request
+enum CompletionType {
+  STARTER_COMPLETED
+  FULL_COMPLETED
+}
+
+// Shared by late_check_in_requests and coach_change_requests
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum CancelledBy {
+  USER
+  SYSTEM
+}
+
+enum CancellationReason {
+  USER_REQUEST
+  WORKSPACE_DEPARTURE
+  COACH_REMOVED
+  COACH_REASSIGNED
+  ACCOUNT_DELETION
+}
+
+enum NudgeSource {
+  AI
+  FALLBACK
+}
+
+enum NotificationType {
+  DAILY_REMINDER
+  END_OF_DAY_PROMPT
+  WEEKLY_NUDGE_READY
+  STREAK_MILESTONE
+  WORKSPACE_UPDATE
+  LATE_CHECK_IN_REQUEST
+  COACH_ASSIGNMENT
+}
+
+// ---------------------------------------------------------------------
+// PHASE 1
+// ---------------------------------------------------------------------
+model User {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String
+  email               String? // NULL only after anonymization. Unique on lower(email) -> extras.sql
+  passwordHash        String?    @map("password_hash") // NULL only after anonymization
+  globalRole          GlobalRole @default(USER) @map("global_role")
+  timezone            String     @default("UTC")
+  isActive            Boolean    @default(true) @map("is_active")
+  deletionRequestedAt DateTime?  @map("deletion_requested_at") @db.Timestamptz(6)
+  anonymizedAt        DateTime?  @map("anonymized_at") @db.Timestamptz(6)
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  workspacesCreated      Workspace[]
+  memberships            WorkspaceMember[]
+  habits                 Habit[]
+  lateRequestsDecided    LateCheckInRequest[]  @relation("LateRequestDecidedBy")
+  changeRequestsDecided  CoachChangeRequest[]  @relation("ChangeRequestDecidedBy")
+  weeklyNudges           WeeklyNudge[]
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  description String?
+  createdById String   @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  createdBy         User                 @relation(fields: [createdById], references: [id])
+  members           WorkspaceMember[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId   String        @map("workspace_id") @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  workspaceRole WorkspaceRole @default(MEMBER) @map("workspace_role")
+  status        MemberStatus  @default(ACTIVE)
+  joinedAt      DateTime      @default(now()) @map("joined_at") @db.Timestamptz(6)
+  leftAt        DateTime?     @map("left_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  // Assignments where this member is the coach / the coached user
+  coachingAssignments CoachAssignment[]       @relation("AssignmentCoach")
+  coachedAssignments  CoachAssignment[]       @relation("AssignmentMember")
+  changeRequests      CoachChangeRequest[]    @relation("ChangeRequestMember")
+  preferredInRequests CoachChangeRequest[]    @relation("ChangeRequestPreferredCoach")
+  habitShares         HabitShare[]
+
+  @@unique([workspaceId, userId], map: "wm_workspace_user_uq")
+  @@unique([id, workspaceId], map: "wm_id_workspace_uq") // target of composite FKs
+  @@index([userId], map: "wm_user_idx")
+  @@index([workspaceId, status], map: "wm_workspace_status_idx")
+  @@map("workspace_members")
+}
+
+model CoachAssignment {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId   String              @map("workspace_id") @db.Uuid
+  coachMemberId String              @map("coach_member_id") @db.Uuid
+  memberId      String              @map("member_id") @db.Uuid
+  initiatedBy   AssignmentInitiator @map("initiated_by")
+  status        AssignmentStatus
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt     DateTime?           @map("started_at") @db.Timestamptz(6)
+  endedAt       DateTime?           @map("ended_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  coach     WorkspaceMember @relation("AssignmentCoach", fields: [coachMemberId, workspaceId], references: [id, workspaceId], map: "ca_coach_fk")
+  member    WorkspaceMember @relation("AssignmentMember", fields: [memberId, workspaceId], references: [id, workspaceId], map: "ca_member_fk")
+
+  lateCheckInRequests LateCheckInRequest[]
+  changeRequestsAsCurrent CoachChangeRequest[] @relation("ChangeRequestCurrent")
+  changeRequestsAsNew     CoachChangeRequest[] @relation("ChangeRequestNew")
+
+  // Partial indexes (ca_one_active_coach_uq, ca_open_pair_uq, ca_coach_active_idx) -> extras.sql
+  @@map("coach_assignments")
+}
+
+// ---------------------------------------------------------------------
+// PHASE 2
+// ---------------------------------------------------------------------
+model Category {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String // unique on lower(name) -> extras.sql
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  habits Habit[]
+
+  @@map("categories")
+}
+
+model Habit {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String @map("user_id") @db.Uuid
+  categoryId  String @map("category_id") @db.Uuid
+  title       String
+  goal        String
+
+  frequency     HabitFrequency @default(DAILY)
+  scheduledDays Int[]          @default([]) @map("scheduled_days") @db.SmallInt // ISO weekdays 1..7; DAILY => [] (Prisma lists cannot be NULL)
+  scheduledTime DateTime       @map("scheduled_time") @db.Time(6)
+  preferredTime PreferredTime  @map("preferred_time")
+
+  status     HabitStatus @default(ACTIVE)
+  archivedAt DateTime?   @map("archived_at") @db.Timestamptz(6)
+  deletedAt  DateTime?   @map("deleted_at") @db.Timestamptz(6)
+
+  streakResetOn DateTime? @map("streak_reset_on") @db.Date
+  currentStreak Int       @default(0) @map("current_streak")
+  bestStreak    Int       @default(0) @map("best_streak")
+  totalCheckIns Int       @default(0) @map("total_check_ins")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  pauses              HabitPause[]
+  starterActions      StarterAction[]
+  checkIns            CheckIn[]
+  shares              HabitShare[]
+  lateCheckInRequests LateCheckInRequest[]
+
+  @@unique([id, userId], map: "habits_id_user_uq") // target of composite FKs
+  @@index([categoryId], map: "habits_category_idx")
+  // habits_user_status_idx is partial (WHERE deleted_at IS NULL) -> extras.sql
+  @@map("habits")
+}
+
+model HabitPause {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habitId   String    @map("habit_id") @db.Uuid
+  pausedAt  DateTime  @default(now()) @map("paused_at") @db.Timestamptz(6)
+  resumedAt DateTime? @map("resumed_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id])
+
+  @@index([habitId, pausedAt], map: "hp_habit_idx")
+  // hp_one_open_uq is partial -> extras.sql
+  @@map("habit_pauses")
+}
+
+model StarterAction {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habitId         String              @map("habit_id") @db.Uuid
+  actionText      String              @map("action_text")
+  explanation     String?
+  nextStep        String?             @map("next_step")
+  durationMinutes Int                 @default(2) @map("duration_minutes") @db.SmallInt
+  source          StarterActionSource
+  isCurrent       Boolean             @default(true) @map("is_current")
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id])
+
+  // sa_one_current_uq is partial -> extras.sql
+  @@map("starter_actions")
+}
+
+model CheckIn {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habitId        String        @map("habit_id") @db.Uuid
+  checkInDate    DateTime      @map("check_in_date") @db.Date
+  status         CheckInStatus
+  skipReason     String?       @map("skip_reason")
+  reflectionNote String?       @map("reflection_note")
+  recordedAt     DateTime      @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id])
+
+  @@unique([habitId, checkInDate], map: "ci_habit_date_uq")
+  @@map("check_ins")
+}
+
+model HabitShare {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habitId     String    @map("habit_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  sharedAt    DateTime  @default(now()) @map("shared_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  // habit must belong to userId
+  habit     Habit           @relation(fields: [habitId, userId], references: [id, userId], map: "hs_habit_owner_fk")
+  // userId must be a member of workspaceId
+  membership WorkspaceMember @relation(fields: [workspaceId, userId], references: [workspaceId, userId], map: "hs_membership_fk")
+
+  // hs_one_active_uq and hs_workspace_active_idx are partial -> extras.sql
+  @@map("habit_shares")
+}
+
+// ---------------------------------------------------------------------
+// PHASE 3
+// ---------------------------------------------------------------------
+model LateCheckInRequest {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  habitId            String         @map("habit_id") @db.Uuid
+  userId             String         @map("user_id") @db.Uuid
+  coachAssignmentId  String         @map("coach_assignment_id") @db.Uuid
+  requestedDate      DateTime       @map("requested_date") @db.Date
+  requestedStatus    CompletionType @map("requested_status")
+  reason             String
+  status             RequestStatus  @default(PENDING)
+
+  decidedById        String?        @map("decided_by") @db.Uuid
+  decidedAt          DateTime?      @map("decided_at") @db.Timestamptz(6)
+  decisionNote       String?        @map("decision_note")
+
+  cancelledBy        CancelledBy?        @map("cancelled_by")
+  cancellationReason CancellationReason? @map("cancellation_reason")
+  cancelledAt        DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  habit           Habit           @relation(fields: [habitId, userId], references: [id, userId], map: "lcr_habit_owner_fk")
+  coachAssignment CoachAssignment @relation(fields: [coachAssignmentId], references: [id])
+  decidedBy       User?           @relation("LateRequestDecidedBy", fields: [decidedById], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)], map: "lcr_user_idx")
+  // lcr_one_open_or_final_uq and lcr_coach_pending_idx are partial -> extras.sql
+  @@map("late_check_in_requests")
+}
+
+model CoachChangeRequest {
+  id                      String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId             String        @map("workspace_id") @db.Uuid
+  memberId                String        @map("member_id") @db.Uuid
+  currentAssignmentId     String        @map("current_assignment_id") @db.Uuid
+  preferredCoachMemberId  String?       @map("preferred_coach_member_id") @db.Uuid
+  reason                  String
+  status                  RequestStatus @default(PENDING)
+  decidedById             String?       @map("decided_by") @db.Uuid
+  decisionNote            String?       @map("decision_note")
+  newAssignmentId         String?       @map("new_assignment_id") @db.Uuid
+  resolvedAt              DateTime?     @map("resolved_at") @db.Timestamptz(6)
+  createdAt               DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  member           WorkspaceMember  @relation("ChangeRequestMember", fields: [memberId, workspaceId], references: [id, workspaceId], map: "ccr_member_fk")
+  preferredCoach   WorkspaceMember? @relation("ChangeRequestPreferredCoach", fields: [preferredCoachMemberId, workspaceId], references: [id, workspaceId], map: "ccr_preferred_coach_fk", onDelete: NoAction, onUpdate: NoAction)
+  currentAssignment CoachAssignment @relation("ChangeRequestCurrent", fields: [currentAssignmentId], references: [id])
+  newAssignment     CoachAssignment? @relation("ChangeRequestNew", fields: [newAssignmentId], references: [id])
+  decidedBy         User?            @relation("ChangeRequestDecidedBy", fields: [decidedById], references: [id])
+
+  // ccr_one_pending_uq and ccr_pending_idx are partial -> extras.sql
+  @@map("coach_change_requests")
+}
+
+model WeeklyNudge {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String      @map("user_id") @db.Uuid
+  weekStart       DateTime    @map("week_start") @db.Date
+  stats           Json
+  highlights      Json
+  frictionPoints  Json        @map("friction_points")
+  nextWeekActions Json        @map("next_week_actions")
+  source          NudgeSource @default(AI)
+  isRead          Boolean     @default(false) @map("is_read")
+  isHelpful       Boolean?    @map("is_helpful")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, weekStart], map: "wn_user_week_uq")
+  @@map("weekly_nudges")
+}
+
+model Notification {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String           @map("user_id") @db.Uuid
+  type              NotificationType
+  title             String
+  message           String
+  relatedEntityType String?          @map("related_entity_type")
+  relatedEntityId   String?          @map("related_entity_id") @db.Uuid // plain pointer, no FK on purpose
+  isRead            Boolean          @default(false) @map("is_read")
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)], map: "notif_user_idx")
+  // notif_unread_idx is partial (WHERE NOT is_read) -> extras.sql
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  details    Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId], map: "audit_entity_idx")
+  @@index([actorId, createdAt(sort: Desc)], map: "audit_actor_idx")
+  @@index([createdAt(sort: Desc)], map: "audit_time_idx")
+  @@map("audit_logs")
 }

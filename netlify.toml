@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  SECRETS_SCAN_OMIT_PATHS = "**/.env.example"
 
 [functions]
   directory = "backend/netlify/functions"
