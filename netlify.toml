@@ -1,5 +1,5 @@
 [build]
-  command = "npm ci --prefix frontend && npm ci --prefix backend && npm run build --prefix frontend"
+  command = "npm ci --prefix frontend && npm ci --prefix backend && npm run build --prefix frontend && npm run build --prefix backend"
   publish = "frontend/dist"
 
 [functions]

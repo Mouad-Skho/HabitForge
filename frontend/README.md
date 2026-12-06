@@ -1,5 +1,18 @@
 # React + TypeScript + Vite
 
+## Environment Variables
+
+Copy `.env.example` to `.env` and adjust as needed:
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `VITE_API_URL` | No | `/api` | Base URL for API calls. Left as `/api` (relative) so the dev proxy and Netlify redirects handle it automatically. |
+
+Notes:
+- Only variables prefixed with `VITE_` are exposed to the browser.
+- Never put secrets in `VITE_*` variables — their values are inlined into the built bundle.
+- Values are inlined at build time; changing one requires a full rebuild/redeploy.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
