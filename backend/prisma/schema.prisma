@@ -8,11 +8,12 @@ generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
+
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")   // pooled (runtime)
-  directUrl = env("DIRECT_URL")     // direct (migrations)  
-  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")          // pooled (runtime)
+  directUrl         = env("DIRECT_URL")            // direct (migrations)
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")   // separate empty DB for `migrate dev`
 }
 
 // ---------------------------------------------------------------------
