@@ -33,10 +33,10 @@ Each challenge records:
 - **Topic:** Frontend – first page
 - **Scenario / Question:** What is the official entry page for HabitForge?
 - **Options:** (A) Public marketing Landing page · (B) Auth (Login/Register) · (C) Onboarding Wizard
-- **My Choice:** _Pending_
-- **My Justification:** _Pending_
-- **Mentor Verdict:** _Pending_ — note: a public Landing page is a **Recommendation**, not `Confirmed` in the brief.
-- **Status:** [Open]
+- **My Choice:** (A) Public marketing Landing page, implemented as `LandingPage.tsx` on route `/`.
+- **My Justification:** A public page explains the product before login and matches the confirmed entry point; the component is named `LandingPage` (page-type convention) and kept static at early phases.
+- **Mentor Verdict:** Confirmed — naming kept as `LandingPage` (not `Welcome`) to preserve the "public, pre-auth" meaning and match the `*Page` convention.
+- **Status:** [Decided]
 - **Date:** 2026-12-06
 
 ### MC-02 — Wizard vs Pages Order
