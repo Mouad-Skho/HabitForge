@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { prisma } from "./config/prisma.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
+import { habitsRouter } from "./modules/habits/habits.routes.js";
 
 export const router = Router();
+
 router.get("/health", (_req, res) => res.json({ status: "ok api" }));
 router.get("/health/db", async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
@@ -18,3 +22,7 @@ router.get("/health/ai", async (_req, res) => {
     res.json({ ai: "down" });
   }
 });
+
+router.use("/auth", authRouter);
+router.use("/habits", habitsRouter);
+router.use("/dashboard", dashboardRouter);
