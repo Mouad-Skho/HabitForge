@@ -5,8 +5,8 @@ This file is the **shared task board** for the two-person team.
 Update statuses as work progresses; keep one source of truth for branches/PRs.
 
 Legend: ✅ Done · 🚧 In Progress · ⬜ Not Started · 🔒 Blocked
-Owner: **TBD** until we finalize the split (Frontend vs Backend vs Phase-owned).
-Dependency column lists Task IDs that must be finished before starting.
+Ownership model: **claim-based** — every task is open to both teammates. Leave `TBD` until you start a task, then write your name in `Owner`.
+`Depends on` lists Task IDs that must be finished first; do not start a task whose dependencies are not ✅.
 
 ---
 
@@ -142,11 +142,11 @@ Per `CONTRIBUTING.md`:
 - Every change goes through a Pull Request; CI checks must pass; ≥ 1 approval.
 - Keep PRs small and focused; resolve review comments before merging.
 
-Suggested branch pattern per task: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-calculator`).
+Claiming a task: pick any ⬜ task whose dependencies are ✅, write your name in `Owner`, set its Status to 🚧, and open a branch.
+Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-calculator`).
 
-## Open Decisions (blocking task assignment)
+## Open Decisions
 
-- Team split: Frontend vs Backend vs Phase-owned (not decided).
 - Auth type: JWT vs secure sessions.
 - LLM provider (free tier).
 - Most `docs/2_...` Section 12 open questions.
