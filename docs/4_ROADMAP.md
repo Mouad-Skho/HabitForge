@@ -105,11 +105,12 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | F7.3 | Login / Register pages | TBD | F7.1, A4.2 | ⬜ |
 | F7.4 | API client + TanStack Query setup | TBD | F7.1 | ⬜ |
 | F7.5 | User Dashboard | TBD | C5.9 | ⬜ |
-| F7.6 | Habit pages (list/create/edit) + Wizard | TBD | C5.1 | ⬜ |
+| F7.6 | Habit pages (list/create/edit) | TBD | C5.1 | ⬜ |
 | F7.7 | Check-in UI | TBD | C5.3 | ⬜ |
 | F7.8 | Streak visualization + history | TBD | C5.4 | ⬜ |
 | F7.9 | Weekly Nudge UI | TBD | I6.4 | ⬜ |
 | F7.10 | Admin & Coach workspaces | TBD | C5.8 | ⬜ |
+| F7.11 | Onboarding Wizard (last; wraps Habit creation + AI Starter Action) | TBD | F7.6, I6.3 | ⬜ |
 
 ## Phase 8 – Integration & Testing
 

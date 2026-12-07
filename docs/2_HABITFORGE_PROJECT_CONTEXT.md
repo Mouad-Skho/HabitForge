@@ -595,6 +595,7 @@ Users may submit a request to create a late Check-in for a past scheduled occurr
 
 ## 7. Development Roadmap (agreed order)
 > Live task tracking (sub-tasks, dependencies, claim-based ownership) lives in `4_ROADMAP.md`. This section defines the agreed phase order.
+> Note: the `// PHASE 1/2/3` comments in `backend/prisma/schema.prisma` are **DB build groups** and are unrelated to the numbered development phases below. The entry point is `LandingPage` at `/` (MC-01).
 1. **System Design** (current): Business Rules, user permissions, DB ERD, API endpoints, workflows.
 2. Environment setup: Node + TypeScript, React + Vite, Express, Python + Flask, PostgreSQL, GitHub. (Verify each service runs with a health check; watch CORS, env vars.)
 3. Database: Prisma, schema, relationships, migrations, unique constraints, synthetic seed data.
