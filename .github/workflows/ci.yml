@@ -94,8 +94,9 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --include=dev
 
       - name: Validate Prisma schema
         run: npx prisma validate
@@ -125,6 +126,7 @@ jobs:
 
     env:
       AI_SERVICE_KEY: ci-test-key
+      PYTHONPATH: .
 
     steps:
       - name: Checkout repository
