@@ -1,0 +1,152 @@
+# HabitForge – Development Roadmap & Task Tracker
+
+Companion to `2_HABITFORGE_PROJECT_CONTEXT.md` (Section 7 = agreed phase order).
+This file is the **shared task board** for the two-person team.
+Update statuses as work progresses; keep one source of truth for branches/PRs.
+
+Legend: ✅ Done · 🚧 In Progress · ⬜ Not Started · 🔒 Blocked
+Owner: **TBD** until we finalize the split (Frontend vs Backend vs Phase-owned).
+Dependency column lists Task IDs that must be finished before starting.
+
+---
+
+## Phase Overview
+
+| Phase | Title | Owner | Progress | Status |
+|---|---|---|---|---|
+| 1 | System Design | TBD | ~70% | 🚧 |
+| 2 | Environment Setup | TBD | ~60% | 🚧 |
+| 3 | Database | TBD | ~50% | 🚧 |
+| 4 | Auth & Security | TBD | 0% | ⬜ |
+| 5 | Core Backend | TBD | 0% | ⬜ |
+| 6 | AI Integration | TBD | ~5% | ⬜ |
+| 7 | Frontend | TBD | ~5% | ⬜ |
+| 8 | Integration & Testing | TBD | 0% | ⬜ |
+| 9 | Deployment & Documentation | TBD | 0% | ⬜ |
+
+---
+
+## Phase 1 – System Design
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| S1.1 | Finalize Business Rules (Section 6) | TBD | – | ✅ |
+| S1.2 | Final ERD + Prisma schema | TBD | S1.1 | ✅ |
+| S1.3 | Enumerate REST API endpoints (input/output/status codes) | TBD | S1.1 | 🚧 |
+| S1.4 | Workflows: Create Habit, Daily Check-in, Weekly Nudge | TBD | S1.1 | ⬜ |
+| S1.5 | UML: Use Case, ER, Class, Sequence, Activity | TBD | S1.2 | ⬜ |
+
+## Phase 2 – Environment Setup
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| E2.1 | Monorepo folders (frontend/ backend/ ai-service/ docs/) | TBD | – | ✅ |
+| E2.2 | Frontend running: React + Vite + TS + Tailwind 4 | TBD | – | ✅ |
+| E2.3 | Backend running: Express 5 + TS + serverless-http | TBD | – | ✅ |
+| E2.4 | AI service running: Flask + Pydantic | TBD | – | ✅ |
+| E2.5 | PostgreSQL local + Neon (pooled/direct URLs) | TBD | – | 🚧 |
+| E2.6 | GitHub repo + CI (ci.yml, 3 jobs) | TBD | – | 🚧 |
+| E2.7 | Verify 3 health checks (api, db, ai) | TBD | E2.5 | ⬜ |
+
+## Phase 3 – Database
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| D3.1 | Prisma schema (15 models, enums, relations) | TBD | S1.2 | ✅ |
+| D3.2 | Initial migration applied | TBD | D3.1 | ✅ |
+| D3.3 | extras.sql partial indexes + CHECK constraints | TBD | D3.2 | ⬜ |
+| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | 🚧 |
+| D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ⬜ |
+
+## Phase 4 – Auth & Security
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ⬜ |
+| A4.2 | Login endpoint + token/session (JWT TBD) | TBD | A4.1 | ⬜ |
+| A4.3 | Auth middleware (verify token) | TBD | A4.2 | ⬜ |
+| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ⬜ |
+| A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ⬜ |
+| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ⬜ |
+
+## Phase 5 – Core Backend
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5 | ⬜ |
+| C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ⬜ |
+| C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ⬜ |
+| C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
+| C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
+| C5.6 | Scheduling: occurrences, deadlines, DST | TBD | C5.1 | ⬜ |
+| C5.7 | Late Check-in Requests module | TBD | C5.3 | ⬜ |
+| C5.8 | Habit Shares + Coach Assignments + Workspaces | TBD | A4.4 | ⬜ |
+| C5.9 | Dashboard aggregation | TBD | C5.4 | ⬜ |
+| C5.10 | Unit tests (streak, deadlines, DST, ownership) | TBD | C5.5 | ⬜ |
+
+## Phase 6 – AI Integration
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| I6.1 | ai-service structure (routes/schemas/services/prompts) | TBD | E2.4 | ⬜ |
+| I6.2 | LLM provider client + smoke test | TBD | I6.1 | ⬜ |
+| I6.3 | Starter Action endpoint (Pydantic schema) | TBD | I6.2 | ⬜ |
+| I6.4 | Weekly Nudge endpoint | TBD | I6.2 | ⬜ |
+| I6.5 | Express→Flask client + Zod validation of AI JSON | TBD | I6.3 | ⬜ |
+| I6.6 | Timeouts + rate limits | TBD | I6.5 | ⬜ |
+| I6.7 | Fallback (template/rule-based) when AI down | TBD | I6.5 | ⬜ |
+
+## Phase 7 – Frontend
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| F7.1 | Router + layout + protected routes | TBD | – | ⬜ |
+| F7.2 | LandingPage (`/`, public, static) | TBD | F7.1 | ⬜ |
+| F7.3 | Login / Register pages | TBD | F7.1, A4.2 | ⬜ |
+| F7.4 | API client + TanStack Query setup | TBD | F7.1 | ⬜ |
+| F7.5 | User Dashboard | TBD | C5.9 | ⬜ |
+| F7.6 | Habit pages (list/create/edit) + Wizard | TBD | C5.1 | ⬜ |
+| F7.7 | Check-in UI | TBD | C5.3 | ⬜ |
+| F7.8 | Streak visualization + history | TBD | C5.4 | ⬜ |
+| F7.9 | Weekly Nudge UI | TBD | I6.4 | ⬜ |
+| F7.10 | Admin & Coach workspaces | TBD | C5.8 | ⬜ |
+
+## Phase 8 – Integration & Testing
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| T8.1 | In-app Notifications | TBD | C5.8 | ⬜ |
+| T8.2 | Weekly trigger (scheduled job) | TBD | I6.4 | ⬜ |
+| T8.3 | Search & filtering | TBD | F7.6 | ⬜ |
+| T8.4 | Weekly Habit Matrix (calendar grid) | TBD | F7.7 | ⬜ |
+| T8.5 | Integration + authorization + streak + AI tests | TBD | T8.1 | ⬜ |
+
+## Phase 9 – Deployment & Documentation
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| P9.1 | Deploy frontend (Netlify) | TBD | F7.* | ⬜ |
+| P9.2 | Deploy backend (Railway) | TBD | C5.* | ⬜ |
+| P9.3 | Deploy AI service (Railway) | TBD | I6.* | ⬜ |
+| P9.4 | Production env vars + external browser test | TBD | P9.1 | ⬜ |
+| P9.5 | README (setup, env, architecture, deploy) | TBD | P9.2 | ⬜ |
+| P9.6 | Demo data + final presentation | TBD | P9.4 | ⬜ |
+
+---
+
+## Team Workflow
+
+Per `CONTRIBUTING.md`:
+- Never push to `main`. One branch per task.
+- Branch naming: `feature/`, `fix/`, `refactor/`, `docs/`.
+- Every change goes through a Pull Request; CI checks must pass; ≥ 1 approval.
+- Keep PRs small and focused; resolve review comments before merging.
+
+Suggested branch pattern per task: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-calculator`).
+
+## Open Decisions (blocking task assignment)
+
+- Team split: Frontend vs Backend vs Phase-owned (not decided).
+- Auth type: JWT vs secure sessions.
+- LLM provider (free tier).
+- Most `docs/2_...` Section 12 open questions.
