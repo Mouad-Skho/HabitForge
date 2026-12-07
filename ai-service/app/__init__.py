@@ -1,5 +1,7 @@
 import os
-from flask import Flask, request, jsonify
+
+from flask import Flask, jsonify, request
+
 
 def create_app():
     app = Flask(__name__)
