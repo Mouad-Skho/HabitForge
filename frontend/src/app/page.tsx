@@ -54,7 +54,7 @@ export default function DashboardPage() {
 
       {checkIn.isError ? (
         <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          Le check-in a échoué. Réessaie.
+          {checkIn.error?.message ?? "Le check-in a échoué. Réessaie."}
         </p>
       ) : null}
 
