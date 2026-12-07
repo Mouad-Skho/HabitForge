@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import type { Habit } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
 import { HttpError } from "../../lib/http-error.js";
+import { serializeStarterAction } from "../ai/ai.serializer.js";
 import { serializeHabit, serializeCheckIn, hhmmToDate } from "./habit.serializer.js";
 import { computeStreaks } from "./streak.js";
 import type { CheckInInput, CreateHabitInput, UpdateHabitInput } from "./habits.schema.js";
@@ -37,7 +38,15 @@ export async function getHabit(userId: string, habitId: string) {
     orderBy: { checkInDate: "desc" },
     take: 30,
   });
-  return { habit: serializeHabit(habit), checkIns: checkIns.map(serializeCheckIn) };
+  const starterAction = await prisma.starterAction.findFirst({
+    where: { habitId, isCurrent: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return {
+    habit: serializeHabit(habit),
+    checkIns: checkIns.map(serializeCheckIn),
+    starterAction: starterAction ? serializeStarterAction(starterAction) : null,
+  };
 }
 
 export async function createHabit(userId: string, input: CreateHabitInput) {

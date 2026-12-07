@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { prisma } from "./config/prisma.js";
+import { aiRouter } from "./modules/ai/ai.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 import { habitsRouter } from "./modules/habits/habits.routes.js";
@@ -26,3 +27,4 @@ router.get("/health/ai", async (_req, res) => {
 router.use("/auth", authRouter);
 router.use("/habits", habitsRouter);
 router.use("/dashboard", dashboardRouter);
+router.use("/ai", aiRouter);
