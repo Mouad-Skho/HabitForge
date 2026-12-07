@@ -1,5 +1,7 @@
+import { IconArrowLeft } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Card } from "@/components/ui/card";
 import { HabitForm } from "../../../components/HabitForm";
 import { habitsApi } from "../../../lib/api";
 import type { HabitInput } from "../../../types";
@@ -17,22 +19,35 @@ export default function NewHabitPage() {
   });
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-bold text-slate-800">Nouvelle habitude</h1>
+    <div className="mx-auto max-w-xl space-y-5">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <IconArrowLeft size={16} /> Retour au tableau de bord
+      </Link>
+
+      <div>
+        <h1 className="text-2xl font-semibold">Nouvelle habitude</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Commence simple : 2 minutes suffisent. Tu pourras générer une action de démarrage IA
+          juste après.
+        </p>
+      </div>
 
       {create.isError ? (
-        <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          L'enregistrement a échoué. Vérifie les champs et réessaie.
-        </p>
+        <div className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {create.error?.message ?? "L'enregistrement a échoué. Vérifie les champs et réessaie."}
+        </div>
       ) : null}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <Card className="p-5">
         <HabitForm
           submitting={create.isPending}
           submitLabel="Créer l'habitude"
           onSubmit={(input) => create.mutate(input)}
         />
-      </div>
+      </Card>
     </div>
   );
 }

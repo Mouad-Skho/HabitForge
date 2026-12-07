@@ -96,3 +96,43 @@ export interface CheckInInput {
   reflectionNote?: string;
   skipReason?: string;
 }
+
+export type StarterActionSource = "AI" | "TEMPLATE" | "USER";
+
+export interface StarterAction {
+  id: string;
+  habitId: string;
+  actionText: string;
+  explanation: string | null;
+  nextStep: string | null;
+  durationMinutes: number;
+  source: StarterActionSource;
+  isCurrent: boolean;
+  createdAt: string;
+}
+
+export interface HabitDetail {
+  habit: Habit;
+  checkIns: CheckIn[];
+  starterAction: StarterAction | null;
+}
+
+export interface NudgeStats {
+  totalHabits?: number;
+  completedCheckIns?: number;
+  missedCheckIns?: number;
+  bestCurrentStreak?: number;
+}
+
+export interface WeeklyNudge {
+  id: string;
+  weekStart: string;
+  stats: NudgeStats;
+  highlights: string[];
+  frictionPoints: string[];
+  nextWeekActions: string[];
+  source: "AI" | "FALLBACK";
+  isRead: boolean;
+  isHelpful: boolean | null;
+  createdAt: string;
+}

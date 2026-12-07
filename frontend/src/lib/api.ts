@@ -4,10 +4,13 @@ import type {
   CheckInInput,
   DashboardSummary,
   Habit,
+  HabitDetail,
   HabitInput,
   LoginInput,
   RegisterInput,
+  StarterAction,
   User,
+  WeeklyNudge,
 } from "../types";
 
 const BASE = import.meta.env.VITE_API_URL ?? "/api";
@@ -68,7 +71,7 @@ export const authApi = {
 
 export const habitsApi = {
   list: () => request<{ habits: Habit[] }>("/habits"),
-  get: (id: string) => request<{ habit: Habit; checkIns: CheckIn[] }>(`/habits/${id}`),
+  get: (id: string) => request<HabitDetail>(`/habits/${id}`),
   create: (input: HabitInput) =>
     request<{ habit: Habit }>("/habits", { method: "POST", body: JSON.stringify(input) }),
   update: (id: string, input: Partial<HabitInput>) =>
@@ -85,4 +88,15 @@ export const habitsApi = {
 
 export const dashboardApi = {
   summary: () => request<DashboardSummary>("/dashboard/summary"),
+};
+
+export const aiApi = {
+  starterAction: (habitId: string) =>
+    request<{ starterAction: StarterAction }>("/ai/starter-action", {
+      method: "POST",
+      body: JSON.stringify({ habitId }),
+    }),
+  weeklyNudge: () =>
+    request<{ nudge: WeeklyNudge }>("/ai/weekly-nudge", { method: "POST" }),
+  latestNudge: () => request<{ nudge: WeeklyNudge | null }>("/ai/weekly-nudge/latest"),
 };

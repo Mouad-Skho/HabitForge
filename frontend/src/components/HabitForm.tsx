@@ -1,5 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { Habit, HabitFrequency, HabitInput, PreferredTime } from "../types";
 
 const DAYS = [
@@ -17,9 +22,6 @@ const PREFERRED: { value: PreferredTime; label: string }[] = [
   { value: "AFTERNOON", label: "Après-midi" },
   { value: "EVENING", label: "Soir" },
 ];
-
-const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
 function toTimeInput(value: string | undefined): string {
   if (!value) return "08:00";
@@ -64,61 +66,58 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
-        <label className="mb-1 block text-sm font-medium text-slate-700">Titre</label>
-        <input
+      <div className="space-y-2">
+        <Label htmlFor="habit-title">Titre</Label>
+        <Input
+          id="habit-title"
           required
           maxLength={120}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex : Lire 10 pages"
-          className={inputClass}
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-slate-700">Objectif</label>
-        <textarea
+      <div className="space-y-2">
+        <Label htmlFor="habit-goal">Objectif</Label>
+        <Textarea
+          id="habit-goal"
           required
           rows={3}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           placeholder="Pourquoi cette habitude ? Que veux-tu accomplir ?"
-          className={inputClass}
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-slate-700">Fréquence</label>
-        <select
+      <div className="space-y-2">
+        <Label htmlFor="habit-frequency">Fréquence</Label>
+        <Select
+          id="habit-frequency"
           value={frequency}
           onChange={(e) => setFrequency(e.target.value as HabitFrequency)}
-          className={inputClass}
         >
           <option value="DAILY">Tous les jours</option>
           <option value="SELECTED_DAYS">Jours choisis</option>
-        </select>
+        </Select>
       </div>
 
       {frequency === "SELECTED_DAYS" ? (
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Jours</label>
+        <div className="space-y-2">
+          <Label>Jours</Label>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day) => {
               const active = scheduledDays.includes(day.value);
               return (
-                <button
+                <Button
                   key={day.value}
                   type="button"
+                  size="sm"
+                  variant={active ? "default" : "outline"}
                   onClick={() => toggleDay(day.value)}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    active
-                      ? "bg-indigo-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
                 >
                   {day.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -126,38 +125,34 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Heure</label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor="habit-time">Heure</Label>
+          <Input
+            id="habit-time"
             type="time"
             value={scheduledTime}
             onChange={(e) => setScheduledTime(e.target.value)}
-            className={inputClass}
           />
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Moment préféré</label>
-          <select
+        <div className="space-y-2">
+          <Label htmlFor="habit-moment">Moment préféré</Label>
+          <Select
+            id="habit-moment"
             value={preferredTime}
             onChange={(e) => setPreferredTime(e.target.value as PreferredTime)}
-            className={inputClass}
           >
             {PREFERRED.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-      >
+      <Button type="submit" className="w-full" disabled={submitting}>
         {submitting ? "Enregistrement..." : submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }

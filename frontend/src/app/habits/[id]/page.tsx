@@ -1,15 +1,33 @@
+import {
+  IconArchive,
+  IconArrowLeft,
+  IconPencil,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconRefresh,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "../../../components/Spinner";
 import { CheckInBadge, HabitStatusBadge } from "../../../components/StatusBadge";
-import { habitsApi } from "../../../lib/api";
-import type { CheckInStatus } from "../../../types";
+import { aiApi, habitsApi } from "../../../lib/api";
+import type { CheckInStatus, PreferredTime } from "../../../types";
 
-const preferredLabels: Record<string, string> = {
+const preferredLabels: Record<PreferredTime, string> = {
   MORNING: "Matin",
   AFTERNOON: "Après-midi",
   EVENING: "Soir",
+};
+
+const sourceLabels: Record<string, string> = {
+  AI: "IA",
+  TEMPLATE: "Modèle de secours",
+  USER: "Personnalisée",
 };
 
 export default function HabitDetailPage() {
@@ -42,6 +60,11 @@ export default function HabitDetailPage() {
     },
   });
 
+  const generate = useMutation({
+    mutationFn: () => aiApi.starterAction(habitId),
+    onSuccess: refresh,
+  });
+
   const pause = useMutation({ mutationFn: () => habitsApi.pause(habitId), onSuccess: refresh });
   const resume = useMutation({ mutationFn: () => habitsApi.resume(habitId), onSuccess: refresh });
   const archive = useMutation({
@@ -55,173 +78,266 @@ export default function HabitDetailPage() {
   if (isLoading) return <Spinner label="Chargement..." />;
   if (isError || !data) {
     return (
-      <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
+      <div className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
         Habitude introuvable.
-      </p>
+      </div>
     );
   }
 
-  const { habit, checkIns } = data;
+  const { habit, checkIns, starterAction } = data;
   const canCheckIn = habit.status === "ACTIVE";
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/" className="text-sm text-slate-500 hover:text-indigo-600">
-          ← Retour
-        </Link>
-      </div>
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <IconArrowLeft size={16} /> Retour au tableau de bord
+      </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-800">{habit.title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold">{habit.title}</h1>
             <HabitStatusBadge status={habit.status} />
           </div>
-          <p className="mt-1 max-w-2xl text-slate-600">{habit.goal}</p>
+          <p className="mt-1 max-w-2xl text-muted-foreground">{habit.goal}</p>
         </div>
-        <Link
-          to={`/habits/${habit.id}/edit`}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Modifier
-        </Link>
+        <Button asChild variant="outline" size="sm">
+          <Link to={`/habits/${habit.id}/edit`}>
+            <IconPencil size={16} /> Modifier
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatBox label="Streak actuel" value={`🔥 ${habit.currentStreak} j`} />
-        <StatBox label="Record" value={`${habit.bestStreak} j`} />
-        <StatBox label="Total check-ins" value={habit.totalCheckIns} />
+        <StatCard label="Série actuelle" value={`${habit.currentStreak} j`} />
+        <StatCard label="Record" value={`${habit.bestStreak} j`} />
+        <StatCard label="Check-ins" value={habit.totalCheckIns} />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-700">Détails</h2>
-        <dl className="mt-2 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
-          <div>
-            <dt className="text-slate-400">Fréquence</dt>
-            <dd>
-              {habit.frequency === "DAILY" ? "Tous les jours" : "Jours choisis"}{" "}
-              {habit.frequency === "SELECTED_DAYS" && habit.scheduledDays.length > 0
-                ? `(${habit.scheduledDays.map(dayName).join(", ")})`
-                : ""}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-400">Heure</dt>
-            <dd>{habit.scheduledTime?.match(/\d{2}:\d{2}/)?.[0] ?? habit.scheduledTime}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-400">Moment préféré</dt>
-            <dd>{preferredLabels[habit.preferredTime] ?? habit.preferredTime}</dd>
-          </div>
-        </dl>
-      </div>
-
-      {canCheckIn ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-semibold text-slate-700">Check-in du jour</h2>
-          <textarea
-            rows={2}
-            value={reflectionNote}
-            onChange={(e) => setReflectionNote(e.target.value)}
-            placeholder="Note de réflexion (optionnel)"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-          />
-          {checkIn.isError ? (
-            <p className="mt-2 text-sm text-rose-600">
-              {checkIn.error?.message ?? "Le check-in a échoué."}
-            </p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              disabled={checkIn.isPending}
-              onClick={() => checkIn.mutate("FULL_COMPLETED")}
-              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-              Complété
-            </button>
-            <button
-              disabled={checkIn.isPending}
-              onClick={() => checkIn.mutate("STARTER_COMPLETED")}
-              className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
-            >
-              Starter (2 min)
-            </button>
-            <button
-              disabled={checkIn.isPending}
-              onClick={() => checkIn.mutate("SKIPPED")}
-              className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200 disabled:opacity-50"
-            >
-              Passer
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-700">Historique</h2>
-        {checkIns.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-400">Aucun check-in pour l'instant.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
-            {checkIns.map((ci) => (
-              <li key={ci.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="text-slate-600">
-                  {new Date(ci.checkInDate).toLocaleDateString("fr-FR")}
-                </span>
-                <div className="flex items-center gap-3">
-                  {ci.reflectionNote ? (
-                    <span className="hidden max-w-xs truncate text-slate-400 sm:inline">
-                      {ci.reflectionNote}
-                    </span>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <Card>
+            <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <IconSparkles size={16} /> Action de démarrage
+                </CardTitle>
+                <CardDescription>
+                  2 minutes ·{" "}
+                  {starterAction
+                    ? sourceLabels[starterAction.source] ?? starterAction.source
+                    : "coach IA"}
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => generate.mutate()}
+                disabled={generate.isPending}
+              >
+                <IconRefresh size={14} className={generate.isPending ? "animate-spin" : ""} />
+                {starterAction ? "Régénérer" : "Générer"}
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {generate.isPending ? (
+                <Spinner label="Le coach prépare ton action..." />
+              ) : starterAction ? (
+                <div className="space-y-3">
+                  <p className="text-base font-medium">{starterAction.actionText}</p>
+                  {starterAction.explanation ? (
+                    <p className="text-sm text-muted-foreground">{starterAction.explanation}</p>
                   ) : null}
-                  <CheckInBadge status={ci.status} />
+                  {starterAction.nextStep ? (
+                    <p className="rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+                      <span className="font-medium">Prochaine étape : </span>
+                      {starterAction.nextStep}
+                    </p>
+                  ) : null}
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Aucune action générée. Clique sur « Générer » pour obtenir une micro-action de 2
+                  minutes. Un modèle de secours prend le relais si l&apos;IA est indisponible.
+                </p>
+              )}
+              {generate.isError ? (
+                <p className="mt-3 text-sm text-destructive">
+                  {generate.error?.message ?? "La génération a échoué."}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
 
-      <div className="flex flex-wrap gap-2">
-        {habit.status === "ACTIVE" ? (
-          <button
-            disabled={pause.isPending}
-            onClick={() => pause.mutate()}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-          >
-            Mettre en pause
-          </button>
-        ) : null}
-        {habit.status === "PAUSED" ? (
-          <button
-            disabled={resume.isPending}
-            onClick={() => resume.mutate()}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-          >
-            Reprendre
-          </button>
-        ) : null}
-        {habit.status !== "ARCHIVED" ? (
-          <button
-            disabled={archive.isPending}
-            onClick={() => archive.mutate()}
-            className="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-          >
-            Archiver
-          </button>
-        ) : null}
+          {canCheckIn ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Check-in du jour</CardTitle>
+                <CardDescription>
+                  Valide ton action dès qu&apos;elle est faite, même les jours de faible énergie.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  rows={2}
+                  value={reflectionNote}
+                  onChange={(e) => setReflectionNote(e.target.value)}
+                  placeholder="Note de réflexion (optionnel)"
+                />
+                {checkIn.isError ? (
+                  <p className="text-sm text-destructive">
+                    {checkIn.error?.message ?? "Le check-in a échoué."}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="success"
+                    disabled={checkIn.isPending}
+                    onClick={() => checkIn.mutate("FULL_COMPLETED")}
+                  >
+                    Complété
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="teal"
+                    disabled={checkIn.isPending}
+                    onClick={() => checkIn.mutate("STARTER_COMPLETED")}
+                  >
+                    Starter 2 min
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={checkIn.isPending}
+                    onClick={() => checkIn.mutate("SKIPPED")}
+                  >
+                    Passer
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Historique récent</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {checkIns.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Aucun check-in pour l&apos;instant.</p>
+              ) : (
+                <ul className="divide-y">
+                  {checkIns.map((ci) => (
+                    <li key={ci.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="text-sm">
+                          {new Date(ci.checkInDate).toLocaleDateString("fr-FR", {
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </p>
+                        {ci.reflectionNote ? (
+                          <p className="truncate text-xs text-muted-foreground">
+                            {ci.reflectionNote}
+                          </p>
+                        ) : null}
+                      </div>
+                      <CheckInBadge status={ci.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <aside className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Détails</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="space-y-3 text-sm">
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Fréquence
+                  </dt>
+                  <dd className="mt-0.5">
+                    {habit.frequency === "DAILY" ? "Tous les jours" : "Jours choisis"}{" "}
+                    {habit.frequency === "SELECTED_DAYS" && habit.scheduledDays.length > 0
+                      ? `(${habit.scheduledDays.map(dayName).join(", ")})`
+                      : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Heure
+                  </dt>
+                  <dd className="mt-0.5">
+                    {habit.scheduledTime?.match(/\d{2}:\d{2}/)?.[0] ?? habit.scheduledTime}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Moment préféré
+                  </dt>
+                  <dd className="mt-0.5">
+                    {preferredLabels[habit.preferredTime] ?? habit.preferredTime}
+                  </dd>
+                </div>
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Gérer</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {habit.status === "ACTIVE" ? (
+                <Button variant="outline" disabled={pause.isPending} onClick={() => pause.mutate()}>
+                  <IconPlayerPause size={16} /> Mettre en pause
+                </Button>
+              ) : null}
+              {habit.status === "PAUSED" ? (
+                <Button
+                  variant="outline"
+                  disabled={resume.isPending}
+                  onClick={() => resume.mutate()}
+                >
+                  <IconPlayerPlay size={16} /> Reprendre
+                </Button>
+              ) : null}
+              {habit.status !== "ARCHIVED" ? (
+                <Button
+                  variant="destructive"
+                  disabled={archive.isPending}
+                  onClick={() => archive.mutate()}
+                >
+                  <IconArchive size={16} /> Archiver
+                </Button>
+              ) : null}
+            </CardContent>
+          </Card>
+        </aside>
       </div>
     </div>
   );
 }
 
-function StatBox({ label, value }: { label: string; value: string | number }) {
+function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-bold text-slate-800">{value}</p>
-    </div>
+    <Card>
+      <CardContent className="p-4">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="mt-1 text-2xl font-semibold">{value}</p>
+      </CardContent>
+    </Card>
   );
 }
 
