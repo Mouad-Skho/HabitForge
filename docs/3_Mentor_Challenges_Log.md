@@ -63,6 +63,50 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-06
 
+### MC-04 — Habit State Transitions Representation
+- **Topic:** API design – habit pause/resume/archive/restore
+- **Phase:** 5 (Core Backend)
+- **Scenario / Question:** How should habit state transitions be represented in the REST API?
+- **Options:** (A) `PATCH /api/habits/:id` with `{status}` · (B) dedicated `POST /api/habits/:id/{pause,resume,archive,restore}` · (C) `PATCH` for normal fields + `POST` for sensitive transitions
+- **My Choice:** (C) `PATCH` for normal fields + `POST` for sensitive transitions.
+- **My Justification:** Normal field edits are plain updates, but pause/resume/archive/restore have side effects (`habit_pauses` row, streak reset on restore, audit), so they deserve explicit action paths; option C keeps simple edits simple without hiding side effects.
+- **Mentor Verdict:** Confirmed — matches §6 (transitions with distinct side effects) while respecting the Simplicity Principle (no extra abstraction). Recorded in `docs/api/rest-endpoints.md`.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-05 — Workflow Document Form
+- **Topic:** Documentation – format/location of the 3 core workflows
+- **Phase:** 1 (System Design)
+- **Scenario / Question:** How should the Create Habit, Daily Check-in and Weekly Nudge workflows be documented?
+- **Options:** (A) Mermaid text diagrams in `docs/uml/workflows.md` · (B) exported image diagrams · (C) numbered textual steps only
+- **My Choice:** (A) Mermaid text diagrams in `docs/uml/workflows.md`.
+- **My Justification:** Text-based diagrams are version-controllable and reviewable in PRs, render on GitHub, and live in `docs/uml/` which §4 recommends; images are binary and hard to diff.
+- **Mentor Verdict:** Confirmed — keeps diagrams in-repo as text (traceable for the PFE), matches the `docs/uml/` structure, and complements the formal UML in S1.5.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-06 — Applying Partial Indexes & CHECK Constraints
+- **Topic:** Database – how Prisma-unsupported constraints are applied
+- **Phase:** 3 (Database)
+- **Scenario / Question:** Partial indexes and CHECK constraints cannot be expressed in Prisma Schema Language. How should they be applied?
+- **Options:** (A) separate manual `prisma/extras.sql` · (B) append to the already-applied `migration.sql` · (C) a dedicated new migration (`migrate dev --create-only`)
+- **My Choice:** (C) a dedicated new migration.
+- **My Justification:** A migration is replayed automatically by `prisma migrate deploy` on every environment (Neon/local/CI); a separate file is a manual step that can be forgotten, and editing an applied migration breaks checksums.
+- **Mentor Verdict:** Confirmed — the only requirement is guaranteed application across all environments; C makes constraints part of the migration history. The 4 `-> extras.sql` comments in `schema.prisma` will be updated to point to the migration.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-07 — Verifying Constraints on the Live DB
+- **Topic:** Database – how to verify D3.3 constraints are actually applied
+- **Phase:** 3 (Database)
+- **Scenario / Question:** How do we prove the partial indexes exist on the live DB, given `psql` is unavailable and `prisma db execute` hides SELECT output?
+- **Options:** (A) read-only verification script (SQL via Prisma/tsx) · (B) vitest integration test needs isolated DB · (C) both structural + behavioral
+- **My Choice:** (A) a read-only SQL verification script run through Prisma/tsx.
+- **My Justification:** It prints the actual rows, needs no extra DB and no `psql` install, and stays read-only (safe on Neon). Behavioral duplicate tests belong to C5.10/T8.5 on an isolated test DB, so B/C would over-scope D3.5.
+- **Mentor Verdict:** Confirmed — `prisma/verify_constraints.ts` reported all 9 expected indexes (8 partial + `ci_habit_date_uq`); Phase 3 closed.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log

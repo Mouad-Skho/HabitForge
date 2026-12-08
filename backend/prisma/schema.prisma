@@ -262,7 +262,7 @@ model Habit {
 
   @@unique([id, userId], map: "habits_id_user_uq") // target of composite FKs
   @@index([categoryId], map: "habits_category_idx")
-  // habits_user_status_idx is partial (WHERE deleted_at IS NULL) -> extras.sql
+  // habits_user_status_idx is partial (WHERE deleted_at IS NULL) -> migration extra_db_constraints
   @@map("habits")
 }
 
@@ -275,7 +275,7 @@ model HabitPause {
   habit Habit @relation(fields: [habitId], references: [id])
 
   @@index([habitId, pausedAt], map: "hp_habit_idx")
-  // hp_one_open_uq is partial -> extras.sql
+  // hp_one_open_uq is partial -> migration extra_db_constraints
   @@map("habit_pauses")
 }
 
@@ -292,7 +292,7 @@ model StarterAction {
 
   habit Habit @relation(fields: [habitId], references: [id])
 
-  // sa_one_current_uq is partial -> extras.sql
+  // sa_one_current_uq is partial -> migration extra_db_constraints
   @@map("starter_actions")
 }
 
@@ -358,7 +358,7 @@ model LateCheckInRequest {
   decidedBy       User?           @relation("LateRequestDecidedBy", fields: [decidedById], references: [id])
 
   @@index([userId, createdAt(sort: Desc)], map: "lcr_user_idx")
-  // lcr_one_open_or_final_uq and lcr_coach_pending_idx are partial -> extras.sql
+  // lcr_one_open_or_final_uq and lcr_coach_pending_idx are partial -> migration extra_db_constraints
   @@map("late_check_in_requests")
 }
 
@@ -383,7 +383,7 @@ model CoachChangeRequest {
   newAssignment     CoachAssignment? @relation("ChangeRequestNew", fields: [newAssignmentId], references: [id])
   decidedBy         User?            @relation("ChangeRequestDecidedBy", fields: [decidedById], references: [id])
 
-  // ccr_one_pending_uq and ccr_pending_idx are partial -> extras.sql
+  // ccr_one_pending_uq and ccr_pending_idx are partial -> migration extra_db_constraints
   @@map("coach_change_requests")
 }
 
@@ -421,7 +421,7 @@ model Notification {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt(sort: Desc)], map: "notif_user_idx")
-  // notif_unread_idx is partial (WHERE NOT is_read) -> extras.sql
+  // notif_unread_idx is partial (WHERE NOT is_read) -> migration extra_db_constraints
   @@map("notifications")
 }
 

@@ -32,8 +32,8 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 |---|---|---|---|---|
 | S1.1 | Finalize Business Rules (Section 6) | TBD | – | ✅ |
 | S1.2 | Final ERD + Prisma schema | TBD | S1.1 | ✅ |
-| S1.3 | Enumerate REST API endpoints (input/output/status codes) | TBD | S1.1 | 🚧 |
-| S1.4 | Workflows: Create Habit, Daily Check-in, Weekly Nudge | TBD | S1.1 | ⬜ |
+| S1.3 | Enumerate REST API endpoints (input/output/status codes) | TBD | S1.1 | ✅ |
+| S1.4 | Workflows: Create Habit, Daily Check-in, Weekly Nudge | TBD | S1.1 | ✅ |
 | S1.5 | UML: Use Case, ER, Class, Sequence, Activity | TBD | S1.2 | ⬜ |
 
 ## Phase 2 – Environment Setup
@@ -54,9 +54,9 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 |---|---|---|---|---|
 | D3.1 | Prisma schema (15 models, enums, relations) | TBD | S1.2 | ✅ |
 | D3.2 | Initial migration applied | TBD | D3.1 | ✅ |
-| D3.3 | extras.sql partial indexes + CHECK constraints | TBD | D3.2 | ⬜ |
+| D3.3 | Partial indexes + constraints (dedicated migration) | TBD | D3.2 | ✅ |
 | D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | 🚧 |
-| D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ⬜ |
+| D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ✅ |
 
 ## Phase 4 – Auth & Security
 
