@@ -129,6 +129,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-11 — Consolidating Constraints into Migration History
+- **Topic:** Database – schema drift from a manually-run `migration.sql`
+- **Phase:** 3 (Database)
+- **Scenario / Question:** The 16 CHECK constraints, `lower(email)`/`lower(name)` unique indexes and 5 extra partial indexes were only in a non-applied `migrations/migration.sql` (run manually on Neon). They were absent from migration history, and the D3.3 migration also guessed two definitions wrong.
+- **Options:** (A) consolidate everything into one new idempotent migration · (B) keep relying on the manual file · (C) edit the already-applied D3.3 migration
+- **My Choice:** (A) one new idempotent migration `db_constraints`.
+- **My Justification:** Makes the constraints part of migration history (applied automatically on every env), uses `migration.sql` as the source of truth (fixing the two wrong D3.3 definitions), and `DROP IF EXISTS` makes it safe on Neon where objects already exist. C is impossible (checksum).
+- **Mentor Verdict:** Confirmed — deleted the wrong D3.3 migration, applied `20261207010000_db_constraints` successfully on Neon (`migrate deploy`), and D3.5 is corrected as a fuller check (36 objects, not 9).
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log
