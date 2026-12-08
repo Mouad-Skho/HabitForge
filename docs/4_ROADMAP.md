@@ -63,7 +63,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ✅ |
-| A4.2 | Login endpoint + token/session (JWT TBD) | TBD | A4.1 | ⬜ |
+| A4.2 | Login endpoint + token/session (JWT access token) | TBD | A4.1 | ✅ |
 | A4.3 | Auth middleware (verify token) | TBD | A4.2 | ⬜ |
 | A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ⬜ |
 | A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ⬜ |
