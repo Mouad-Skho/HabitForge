@@ -1,8 +1,8 @@
-import { IconFlame } from "@tabler/icons-react";
+import { Check, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CheckInStatus, HabitToday, PreferredTime } from "../types";
 import { CheckInBadge } from "./StatusBadge";
 
@@ -20,43 +20,51 @@ const whenLabels: Record<PreferredTime, string> = {
 
 export function HabitCard({ habit, busy, onCheckIn }: Props) {
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-2">
+    <Card className="group relative flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_28px_56px_-34px_rgba(0,0,0,0.95)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <CardHeader className="gap-2">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="truncate text-base">
-              <Link to={`/habits/${habit.id}`} className="hover:underline">
+            <CardTitle className="truncate text-[17px]">
+              <Link
+                to={`/habits/${habit.id}`}
+                className="transition-colors hover:text-lime"
+              >
                 {habit.title}
               </Link>
             </CardTitle>
-            <CardDescription className="mt-1 line-clamp-2">{habit.goal}</CardDescription>
+            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {habit.goal}
+            </p>
           </div>
           <CheckInBadge status={habit.todayStatus} />
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">
-            <IconFlame size={12} /> {habit.currentStreak} j
+      <CardContent className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary" className="gap-1 text-foreground">
+            <Flame size={12} className="text-lime" />
+            <span className="tabular-nums">{habit.currentStreak}</span> j
           </Badge>
-          <Badge variant="outline">Record {habit.bestStreak}</Badge>
+          <Badge variant="outline" className="tabular-nums">
+            Record {habit.bestStreak}
+          </Badge>
           <Badge variant="outline">{whenLabels[habit.preferredTime]}</Badge>
         </div>
 
         {habit.canCheckIn ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              variant="success"
               disabled={busy}
               onClick={() => onCheckIn("FULL_COMPLETED")}
             >
-              Complété
+              <Check size={14} /> Complété
             </Button>
             <Button
               size="sm"
-              variant="teal"
+              variant="outline"
               disabled={busy}
               onClick={() => onCheckIn("STARTER_COMPLETED")}
             >
@@ -64,7 +72,7 @@ export function HabitCard({ habit, busy, onCheckIn }: Props) {
             </Button>
             <Button
               size="sm"
-              variant="outline"
+              variant="ghost"
               disabled={busy}
               onClick={() => onCheckIn("SKIPPED")}
             >
@@ -72,7 +80,12 @@ export function HabitCard({ habit, busy, onCheckIn }: Props) {
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Journée validée — reviens demain.</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="grid size-5 place-items-center rounded-full bg-lime/10 text-lime">
+              <Check size={12} />
+            </span>
+            Journée validée — reviens demain.
+          </p>
         )}
       </CardContent>
     </Card>

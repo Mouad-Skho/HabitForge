@@ -4,29 +4,33 @@ import type { CheckInStatus, HabitStatus } from "../types";
 const checkInStyles: Record<CheckInStatus, { label: string; className: string }> = {
   FULL_COMPLETED: {
     label: "Complet",
-    className: "border-transparent bg-emerald-100 text-emerald-700",
+    className: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
   },
   STARTER_COMPLETED: {
     label: "Starter",
-    className: "border-transparent bg-teal-100 text-teal-700",
+    className: "border-sky-400/25 bg-sky-400/10 text-sky-300",
   },
   MISSED: {
     label: "Manqué",
-    className: "border-transparent bg-red-100 text-red-700",
+    className: "border-red-400/25 bg-red-400/10 text-red-300",
   },
   SKIPPED: {
     label: "Passé",
-    className: "border-transparent bg-amber-100 text-amber-700",
+    className: "border-amber-400/25 bg-amber-400/10 text-amber-300",
   },
   SCHEDULED_OFF: {
     label: "Repos",
-    className: "border-transparent bg-muted text-muted-foreground",
+    className: "border-border bg-secondary text-muted-foreground",
   },
 };
 
 export function CheckInBadge({ status }: { status: CheckInStatus | null }) {
   if (!status) {
-    return <Badge variant="secondary">À faire</Badge>;
+    return (
+      <Badge variant="outline" className="text-muted-foreground">
+        À faire
+      </Badge>
+    );
   }
   const style = checkInStyles[status];
   return <Badge className={style.className}>{style.label}</Badge>;
@@ -35,15 +39,15 @@ export function CheckInBadge({ status }: { status: CheckInStatus | null }) {
 const habitStyles: Record<HabitStatus, { label: string; className: string }> = {
   ACTIVE: {
     label: "Active",
-    className: "border-transparent bg-blue-100 text-blue-700",
+    className: "border-lime/25 bg-lime/10 text-lime",
   },
   PAUSED: {
     label: "En pause",
-    className: "border-transparent bg-amber-100 text-amber-700",
+    className: "border-amber-400/25 bg-amber-400/10 text-amber-300",
   },
   ARCHIVED: {
     label: "Archivée",
-    className: "border-transparent bg-muted text-muted-foreground",
+    className: "border-border bg-secondary text-muted-foreground",
   },
 };
 

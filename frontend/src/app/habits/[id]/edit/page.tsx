@@ -1,4 +1,4 @@
-import { IconArrowLeft } from "@tabler/icons-react";
+import { ArrowLeft } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -31,28 +31,31 @@ export default function EditHabitPage() {
   if (isLoading) return <Spinner label="Chargement..." />;
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7 animate-fade-up">
       <Link
         to={`/habits/${habitId}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <IconArrowLeft size={16} /> Retour à l&apos;habitude
+        <ArrowLeft size={16} /> Retour à l&apos;habitude
       </Link>
 
       <div>
-        <h1 className="text-2xl font-semibold">Modifier l&apos;habitude</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+          Ajuster
+        </p>
+        <h1 className="mt-2 text-4xl">Modifier l&apos;habitude</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Les changements s&apos;appliquent aux prochaines occurrences.
         </p>
       </div>
 
       {update.isError ? (
-        <div className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {update.error?.message ?? "L'enregistrement a échoué. Vérifie les champs et réessaie."}
         </div>
       ) : null}
 
-      <Card className="p-5">
+      <Card className="p-6 sm:p-8">
         <HabitForm
           initial={data?.habit}
           submitting={update.isPending}

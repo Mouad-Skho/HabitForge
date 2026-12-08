@@ -1,4 +1,4 @@
-import { IconArrowLeft } from "@tabler/icons-react";
+import { ArrowLeft } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -19,29 +19,32 @@ export default function NewHabitPage() {
   });
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7 animate-fade-up">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <IconArrowLeft size={16} /> Retour au tableau de bord
+        <ArrowLeft size={16} /> Retour au tableau de bord
       </Link>
 
       <div>
-        <h1 className="text-2xl font-semibold">Nouvelle habitude</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Commence simple : 2 minutes suffisent. Tu pourras générer une action de démarrage IA
-          juste après.
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+          Nouveau rituel
+        </p>
+        <h1 className="mt-2 text-4xl">Nouvelle habitude</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Commence simple : 2 minutes suffisent. Tu pourras générer une action de démarrage IA juste
+          après.
         </p>
       </div>
 
       {create.isError ? (
-        <div className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {create.error?.message ?? "L'enregistrement a échoué. Vérifie les champs et réessaie."}
         </div>
       ) : null}
 
-      <Card className="p-5">
+      <Card className="p-6 sm:p-8">
         <HabitForm
           submitting={create.isPending}
           submitLabel="Créer l'habitude"

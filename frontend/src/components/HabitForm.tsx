@@ -65,8 +65,8 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="space-y-2">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-2.5">
         <Label htmlFor="habit-title">Titre</Label>
         <Input
           id="habit-title"
@@ -78,7 +78,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <Label htmlFor="habit-goal">Objectif</Label>
         <Textarea
           id="habit-goal"
@@ -90,7 +90,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <Label htmlFor="habit-frequency">Fréquence</Label>
         <Select
           id="habit-frequency"
@@ -103,7 +103,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
       </div>
 
       {frequency === "SELECTED_DAYS" ? (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label>Jours</Label>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day) => {
@@ -114,6 +114,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
                   type="button"
                   size="sm"
                   variant={active ? "default" : "outline"}
+                  className="min-w-11"
                   onClick={() => toggleDay(day.value)}
                 >
                   {day.label}
@@ -125,7 +126,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="habit-time">Heure</Label>
           <Input
             id="habit-time"
@@ -134,7 +135,7 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
             onChange={(e) => setScheduledTime(e.target.value)}
           />
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="habit-moment">Moment préféré</Label>
           <Select
             id="habit-moment"
@@ -150,9 +151,11 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
         </div>
       </div>
 
-      <Button type="submit" className="w-full" disabled={submitting}>
-        {submitting ? "Enregistrement..." : submitLabel}
-      </Button>
+      <div className="flex items-center justify-end border-t border-border/70 pt-5">
+        <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
+          {submitting ? "Enregistrement..." : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

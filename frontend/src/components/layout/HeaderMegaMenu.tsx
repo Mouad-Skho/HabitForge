@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconFlame, IconMenu2, IconX } from '@tabler/icons-react';
+import { Flame, Menu, X } from 'lucide-react';
 
 const navLinks = [
   { label: 'Features', href: '#features' },
@@ -13,7 +13,7 @@ export function HeaderMegaMenu() {
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <a href="/" className="flex items-center gap-2 font-bold text-slate-900">
-          <IconFlame className="text-emerald-500" size={24} />
+          <Flame className="text-emerald-500" size={24} />
           HabitForge
         </a>
 
@@ -51,7 +51,7 @@ export function HeaderMegaMenu() {
           aria-expanded={open}
           className="md:hidden"
         >
-          {open ? <IconX size={24} /> : <IconMenu2 size={24} />}
+          {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </nav>
 

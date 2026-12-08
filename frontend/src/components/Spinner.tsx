@@ -1,10 +1,20 @@
-import { IconLoader2 } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 
-export function Spinner({ label }: { label?: string }) {
+export function Spinner({ label, className }: { label?: string; className?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-      <IconLoader2 size={18} className="animate-spin" />
-      {label ? <span>{label}</span> : null}
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex flex-col items-center justify-center gap-3 py-12 text-sm text-muted-foreground",
+        className,
+      )}
+    >
+      <span className="relative flex size-6 items-center justify-center">
+        <span className="absolute inset-0 rounded-full border-2 border-border" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-lime" />
+      </span>
+      {label ? <span className="tracking-wide">{label}</span> : null}
     </div>
   );
 }
