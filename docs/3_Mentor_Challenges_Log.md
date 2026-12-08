@@ -107,6 +107,28 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-08 — Closing Phase 3 & Ordering Phase 4
+- **Topic:** Roadmap – finish Database phase before Auth
+- **Phase:** 3 → 4
+- **Scenario / Question:** After D3.5, do we finish D3.4 (seed) first, or start Phase 4 (Auth) immediately?
+- **Options:** (A) run/finish seed then start A4.1 · (B) mark seed done and jump to A4.1 · (C) run seed + add behavioral constraint tests before Auth
+- **My Choice:** (A) seed is complete and already executed.
+- **My Justification:** The seed script covers all 15 models with realistic edge cases and was run successfully on a Neon dev branch, so Phase 3 is fully closed and provides ready accounts (admin@/coach@/member@) to test Auth.
+- **Mentor Verdict:** Confirmed — Phase 3 closed (D3.1–D3.5 all done); proceed to Phase 4 with A4.1.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-09 — Authentication Mechanism
+- **Topic:** Auth – JWT vs sessions
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Which authentication mechanism should Phase 4 use?
+- **Options:** (A) JWT access token only · (B) JWT access + refresh token · (C) DB-backed sessions
+- **My Choice:** (A) JWT access token only.
+- **My Justification:** It is stateless and fits the serverless (Netlify Functions) deployment, needs no session store, `jsonwebtoken` is already installed, and satisfies the Simplicity Principle for an academic MVP; refresh tokens are deferred until needed.
+- **Mentor Verdict:** Confirmed — matches §3/§12 and the serverless constraint. Recorded in `docs/api/rest-endpoints.md` and §3 of the context file.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log

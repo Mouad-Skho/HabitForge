@@ -5,7 +5,7 @@ the Business Rules (§6 of `2_HABITFORGE_PROJECT_CONTEXT.md`).
 Legend: **Access** = public / auth / role / owner / coach / Admin.
 
 ## Conventions
-- Base path: `/api`  ·  Auth: `Authorization: Bearer <token>`
+- Base path: `/api`  ·  Auth: `Authorization: Bearer <JWT access token>`
 - Errors: `{ "error": { "code": string, "message": string } }`
 - Timestamps: ISO-8601 UTC  ·  `check_in_date`: user-local calendar date
 - Pagination: `?page&limit` on list endpoints
@@ -79,5 +79,4 @@ Legend: **Access** = public / auth / role / owner / coach / Admin.
 | Dashboard | GET | /api/dashboard | auth | – | 200 | ?from&to&categoryId |
 
 ## Open decisions impacting this file
-- Auth mechanism: JWT vs secure sessions (§12).
 - Whether nudges are generated automatically or on demand (§12).

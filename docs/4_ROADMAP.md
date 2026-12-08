@@ -55,7 +55,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | D3.1 | Prisma schema (15 models, enums, relations) | TBD | S1.2 | ✅ |
 | D3.2 | Initial migration applied | TBD | D3.1 | ✅ |
 | D3.3 | Partial indexes + constraints (dedicated migration) | TBD | D3.2 | ✅ |
-| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | 🚧 |
+| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | ✅ |
 | D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ✅ |
 
 ## Phase 4 – Auth & Security
