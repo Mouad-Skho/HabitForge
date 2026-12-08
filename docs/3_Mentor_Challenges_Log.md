@@ -162,6 +162,28 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-13 — Auth Middleware Depth
+- **Topic:** Auth – stateless token vs DB-backed check
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Should the auth middleware verify the JWT only, or also load the user from the DB?
+- **Options:** (A) verify token only (stateless) · (B) verify + DB lookup for isActive · (C) A by default + optional requireActive
+- **My Choice:** (B) verify token and load the user to confirm isActive.
+- **My Justification:** isActive matters here (coach removal / account deactivation), so a valid token for a disabled account must be rejected immediately; correctness over micro-optimisation for an academic MVP. A reads `req.user` from claims only.
+- **Mentor Verdict:** Confirmed — `authenticate` verifies the JWT then queries the user; verified via the protected `GET /auth/me`.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-14 — Role Middleware Shape
+- **Topic:** Auth – how to enforce roles
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Fixed `requireAdmin`, or a `requireRole(...roles)` factory? How to distinguish forbidden from unauthenticated?
+- **Options:** (A) `requireRole(...roles)` factory · (B) fixed `requireAdmin` · (C) factory + `requireAdmin` alias
+- **My Choice:** (A) `requireRole(...roles)` factory, returning 403 for insufficient role and 401 when unauthenticated.
+- **My Justification:** The factory is the standard Express pattern, reuses the same middleware for global roles now and contextual roles later, and keeps 401 (not authenticated) distinct from 403 (authenticated but not allowed).
+- **Mentor Verdict:** Confirmed — `requireRole` reads `req.user.globalRole`; verified via the admin-only probe route. Note: `globalRole` (USER/ADMIN) differs from per-workspace `workspaceRole` (MEMBER/COACH), which is checked contextually in A4.5/C5.8.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log

@@ -45,3 +45,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Unexpected error." } });
   }
 }
+
+export function me(req: Request, res: Response): void {
+  res.status(200).json({ user: req.user });
+}
