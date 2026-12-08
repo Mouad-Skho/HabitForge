@@ -184,6 +184,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-15 — Ownership Policy: Build Now vs Defer
+- **Topic:** Authorization – where centralized access rules live
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** A4.5 is a policy layer, not an endpoint, and no resources exist yet (C5.x). Build it now, defer it, or build + re-audit?
+- **Options:** (A) build the policy layer now · (B) defer until C5.1 · (C) build now + re-audit in C5.x
+- **My Choice:** (A) build a centralized policy layer now.
+- **My Justification:** §9 requires the backend to reject even a guessed id, so the rule must exist before any C5.x route is written; building it afterward risks "security on paper" patching. Data already exists in the seed (Sara is Yassine's active coach) to test it.
+- **Mentor Verdict:** Confirmed — policy lives in `domain/permissions/access-policy.ts` (`assertHabitOwner`, `assertActiveCoachOfMember`, `assertWorkspaceMember`, `canViewHabit`), consumed by C5.x from day one.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log

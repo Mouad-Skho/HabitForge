@@ -66,7 +66,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | A4.2 | Login endpoint + token/session (JWT access token) | TBD | A4.1 | ✅ |
 | A4.3 | Auth middleware (verify token + isActive check) | TBD | A4.2 | ✅ |
 | A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ⬜ |
-| A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ⬜ |
+| A4.5 | Ownership checks (centralized policy layer) | TBD | A4.4 | ✅ |
 | A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ⬜ |
 
 ## Phase 5 – Core Backend
