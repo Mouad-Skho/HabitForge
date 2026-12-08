@@ -8,6 +8,8 @@ Legend: ✅ Done · 🚧 In Progress · ⬜ Not Started · 🔒 Blocked
 Ownership model: **claim-based** — every task is open to both teammates. Leave `TBD` until you start a task, then write your name in `Owner`.
 `Depends on` lists Task IDs that must be finished first; do not start a task whose dependencies are not ✅.
 
+> **Last synced:** 2026-12-07 — branch `feature/integrate-auth-core`: auth + habits/check-in + dashboard + main frontend flows implemented; streak unit tests added (Vitest).
+
 ---
 
 ## Phase Overview
@@ -17,11 +19,11 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | 1 | System Design | TBD | ~70% | 🚧 |
 | 2 | Environment Setup | TBD | ~60% | 🚧 |
 | 3 | Database | TBD | ~50% | 🚧 |
-| 4 | Auth & Security | TBD | 0% | ⬜ |
-| 5 | Core Backend | TBD | 0% | ⬜ |
+| 4 | Auth & Security | TBD | ~85% | 🚧 |
+| 5 | Core Backend | TBD | ~55% | 🚧 |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
-| 7 | Frontend | TBD | ~5% | ⬜ |
-| 8 | Integration & Testing | TBD | 0% | ⬜ |
+| 7 | Frontend | TBD | ~60% | 🚧 |
+| 8 | Integration & Testing | TBD | ~10% | 🚧 |
 | 9 | Deployment & Documentation | TBD | 0% | ⬜ |
 
 ---
@@ -62,27 +64,27 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ⬜ |
-| A4.2 | Login endpoint + token/session (JWT TBD) | TBD | A4.1 | ⬜ |
-| A4.3 | Auth middleware (verify token) | TBD | A4.2 | ⬜ |
-| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ⬜ |
-| A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ⬜ |
-| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ⬜ |
+| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ✅ |
+| A4.2 | Login endpoint + token/session (JWT TBD) | TBD | A4.1 | ✅ |
+| A4.3 | Auth middleware (verify token) | TBD | A4.2 | ✅ |
+| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ✅ |
+| A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ✅ |
+| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | 🚧 |
 
 ## Phase 5 – Core Backend
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5 | ⬜ |
+| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5 | ✅ |
 | C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ⬜ |
-| C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ⬜ |
-| C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
+| C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ✅ |
+| C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ✅ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
-| C5.6 | Scheduling: occurrences, deadlines, DST | TBD | C5.1 | ⬜ |
+| C5.6 | Scheduling: occurrences, deadlines, DST | TBD | C5.1 | 🚧 |
 | C5.7 | Late Check-in Requests module | TBD | C5.3 | ⬜ |
 | C5.8 | Habit Shares + Coach Assignments + Workspaces | TBD | A4.4 | ⬜ |
-| C5.9 | Dashboard aggregation | TBD | C5.4 | ⬜ |
-| C5.10 | Unit tests (streak, deadlines, DST, ownership) | TBD | C5.5 | ⬜ |
+| C5.9 | Dashboard aggregation | TBD | C5.4 | ✅ |
+| C5.10 | Unit tests (streak, deadlines, DST, ownership) | TBD | C5.5 | 🚧 |
 
 ## Phase 6 – AI Integration
 
@@ -100,14 +102,14 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| F7.1 | Router + layout + protected routes | TBD | – | ⬜ |
+| F7.1 | Router + layout + protected routes | TBD | – | ✅ |
 | F7.2 | LandingPage (`/`, public, static) | TBD | F7.1 | ⬜ |
-| F7.3 | Login / Register pages | TBD | F7.1, A4.2 | ⬜ |
-| F7.4 | API client + TanStack Query setup | TBD | F7.1 | ⬜ |
-| F7.5 | User Dashboard | TBD | C5.9 | ⬜ |
-| F7.6 | Habit pages (list/create/edit) | TBD | C5.1 | ⬜ |
-| F7.7 | Check-in UI | TBD | C5.3 | ⬜ |
-| F7.8 | Streak visualization + history | TBD | C5.4 | ⬜ |
+| F7.3 | Login / Register pages | TBD | F7.1, A4.2 | ✅ |
+| F7.4 | API client + TanStack Query setup | TBD | F7.1 | ✅ |
+| F7.5 | User Dashboard | TBD | C5.9 | ✅ |
+| F7.6 | Habit pages (list/create/edit) + Wizard | TBD | C5.1 | ✅ |
+| F7.7 | Check-in UI | TBD | C5.3 | ✅ |
+| F7.8 | Streak visualization + history | TBD | C5.4 | 🚧 |
 | F7.9 | Weekly Nudge UI | TBD | I6.4 | ⬜ |
 | F7.10 | Admin & Coach workspaces | TBD | C5.8 | ⬜ |
 | F7.11 | Onboarding Wizard (last; wraps Habit creation + AI Starter Action) | TBD | F7.6, I6.3 | ⬜ |

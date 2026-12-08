@@ -678,7 +678,14 @@ Only unresolved questions are listed here. Decisions already confirmed by the us
 
 ## 14. Current Progress Tracker (update as we go)
 
-**Phase 1 – System Design: IN PROGRESS** (overall implementation progress 0%; no code written)
+**Phase 4–7 – Implementation: IN PROGRESS** (auth, core backend and main frontend flows are implemented; per-task status lives in `4_ROADMAP.md`)
+
+**Implementation snapshot (2026-12-07, branch `feature/integrate-auth-core`):**
+- Backend (Express 5 + Prisma): JWT auth (register/login), auth middleware, RBAC `requireRole`, ownership checks, helmet, rate limiting.
+- Modules: `auth`, `habits` (CRUD + 4-status check-in + streak calc), `dashboard` (summary).
+- Frontend (React + Vite + TS + TanStack Query): router + protected routes, API client, login/register, dashboard, habit create/edit/detail, check-in UI.
+- Tests: `computeStreaks` unit tests (Vitest, 8 cases).
+- Known gaps: CORS, Starter Actions (C5.2), Completion Rate (C5.5), Late Check-in (C5.7), Shares/Coach/Workspaces (C5.8), AI endpoints (I6.*), full test coverage.
 
 **Done:**
 - Project brief analysis and requirements understanding.
@@ -718,8 +725,8 @@ Only unresolved questions are listed here. Decisions already confirmed by the us
 - Simplicity Principle adopted (academic project, scalable structure).
 - Global Admin only; `workspace_role` limited to MEMBER / COACH.
 **Current task:**
-Task 1.1 – Business Rules: final consistency pass and approval of the Business Rules Specification before moving to database design.
-Status: Business Rules finalized and reviewed. Database: PostgreSQL. Next: ERD design.
+Local integration of Auth + Habits/Check-in + Dashboard on branch `feature/integrate-auth-core`.
+Status: implemented and green locally (typecheck, lint, Vitest 8/8, frontend build). Next: remaining domain tests (Completion Rate, deadlines/DST), Starter Actions module, then deployment.
 
 **Pending:**
 - Confirm user's TypeScript comfort level.
