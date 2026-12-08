@@ -140,6 +140,28 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-10 — Auth Module Structure
+- **Topic:** Backend – how to structure the first module
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Single flat file, or four-layer module (routes/controller/service/schema)?
+- **Options:** (A) four-layer module · (B) single file, split later · (C) two files (routes+service)
+- **My Choice:** (A) four-layer module in `modules/auth/`.
+- **My Justification:** Auth is the reference pattern the other 14 modules will copy (§4 requires controller/service/data separation); establishing it correctly avoids later re-architecture. The folder was created accordingly.
+- **Mentor Verdict:** Confirmed — matches §4; `modules/auth/` built with schema/service/controller/routes.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-12 — Register Return Value
+- **Topic:** Auth – does register issue a token?
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Should `POST /auth/register` return a JWT (auto-login) or only the user, leaving login to `/auth/login`?
+- **Options:** (A) register returns JWT (auto-login) · (B) register returns user only · (C) register returns JWT in a cookie
+- **My Choice:** (A) register returns the JWT immediately.
+- **My Justification:** Gives a seamless onboarding flow (Landing → Register → Wizard → Dashboard) with no intermediate login; the Wizard (F7.11) then needs no extra auth step. A shared `signToken` is reused by login later.
+- **Mentor Verdict:** Confirmed — aligns with MC-02/MC-09 and the Wizard-onboarding flow; C rejected (MC-09 chose header-based JWT, no cookies).
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log
