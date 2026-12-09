@@ -18,7 +18,7 @@ ALTER TABLE workspace_members ADD CONSTRAINT wm_left_at_chk CHECK (
  OR (status <> 'ACTIVE' AND left_at IS NOT NULL)
 );
 
-======================= coach_assignments =====================
+-- ======================= coach_assignments =====================
 ALTER TABLE coach_assignments DROP CONSTRAINT IF EXISTS ca_not_self_chk;
 ALTER TABLE coach_assignments ADD CONSTRAINT ca_not_self_chk CHECK (coach_member_id <> member_id);
 ALTER TABLE coach_assignments DROP CONSTRAINT IF EXISTS ca_status_time_chk;
