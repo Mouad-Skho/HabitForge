@@ -107,6 +107,105 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-08 — Closing Phase 3 & Ordering Phase 4
+- **Topic:** Roadmap – finish Database phase before Auth
+- **Phase:** 3 → 4
+- **Scenario / Question:** After D3.5, do we finish D3.4 (seed) first, or start Phase 4 (Auth) immediately?
+- **Options:** (A) run/finish seed then start A4.1 · (B) mark seed done and jump to A4.1 · (C) run seed + add behavioral constraint tests before Auth
+- **My Choice:** (A) seed is complete and already executed.
+- **My Justification:** The seed script covers all 15 models with realistic edge cases and was run successfully on a Neon dev branch, so Phase 3 is fully closed and provides ready accounts (admin@/coach@/member@) to test Auth.
+- **Mentor Verdict:** Confirmed — Phase 3 closed (D3.1–D3.5 all done); proceed to Phase 4 with A4.1.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-09 — Authentication Mechanism
+- **Topic:** Auth – JWT vs sessions
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Which authentication mechanism should Phase 4 use?
+- **Options:** (A) JWT access token only · (B) JWT access + refresh token · (C) DB-backed sessions
+- **My Choice:** (A) JWT access token only.
+- **My Justification:** It is stateless and fits the serverless (Netlify Functions) deployment, needs no session store, `jsonwebtoken` is already installed, and satisfies the Simplicity Principle for an academic MVP; refresh tokens are deferred until needed.
+- **Mentor Verdict:** Confirmed — matches §3/§12 and the serverless constraint. Recorded in `docs/api/rest-endpoints.md` and §3 of the context file.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-10 — Auth Module Structure
+- **Topic:** Backend – how to structure the first module
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Single flat file, or four-layer module (routes/controller/service/schema)?
+- **Options:** (A) four-layer module · (B) single file, split later · (C) two files (routes+service)
+- **My Choice:** (A) four-layer module in `modules/auth/`.
+- **My Justification:** Auth is the reference pattern the other 14 modules will copy (§4 requires controller/service/data separation); establishing it correctly avoids later re-architecture. The folder was created accordingly.
+- **Mentor Verdict:** Confirmed — matches §4; `modules/auth/` built with schema/service/controller/routes.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-11 — Consolidating Constraints into Migration History
+- **Topic:** Database – schema drift from a manually-run `migration.sql`
+- **Phase:** 3 (Database)
+- **Scenario / Question:** The 16 CHECK constraints, `lower(email)`/`lower(name)` unique indexes and 5 extra partial indexes were only in a non-applied `migrations/migration.sql` (run manually on Neon). They were absent from migration history, and the D3.3 migration also guessed two definitions wrong.
+- **Options:** (A) consolidate everything into one new idempotent migration · (B) keep relying on the manual file · (C) edit the already-applied D3.3 migration
+- **My Choice:** (A) one new idempotent migration `db_constraints`.
+- **My Justification:** Makes the constraints part of migration history (applied automatically on every env), uses `migration.sql` as the source of truth (fixing the two wrong D3.3 definitions), and `DROP IF EXISTS` makes it safe on Neon where objects already exist. C is impossible (checksum).
+- **Mentor Verdict:** Confirmed — deleted the wrong D3.3 migration, applied `20261207010000_db_constraints` successfully on Neon (`migrate deploy`), and D3.5 is corrected as a fuller check (36 objects, not 9).
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-12 — Register Return Value
+- **Topic:** Auth – does register issue a token?
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Should `POST /auth/register` return a JWT (auto-login) or only the user, leaving login to `/auth/login`?
+- **Options:** (A) register returns JWT (auto-login) · (B) register returns user only · (C) register returns JWT in a cookie
+- **My Choice:** (A) register returns the JWT immediately.
+- **My Justification:** Gives a seamless onboarding flow (Landing → Register → Wizard → Dashboard) with no intermediate login; the Wizard (F7.11) then needs no extra auth step. A shared `signToken` is reused by login later.
+- **Mentor Verdict:** Confirmed — aligns with MC-02/MC-09 and the Wizard-onboarding flow; C rejected (MC-09 chose header-based JWT, no cookies).
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-13 — Auth Middleware Depth
+- **Topic:** Auth – stateless token vs DB-backed check
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Should the auth middleware verify the JWT only, or also load the user from the DB?
+- **Options:** (A) verify token only (stateless) · (B) verify + DB lookup for isActive · (C) A by default + optional requireActive
+- **My Choice:** (B) verify token and load the user to confirm isActive.
+- **My Justification:** isActive matters here (coach removal / account deactivation), so a valid token for a disabled account must be rejected immediately; correctness over micro-optimisation for an academic MVP. A reads `req.user` from claims only.
+- **Mentor Verdict:** Confirmed — `authenticate` verifies the JWT then queries the user; verified via the protected `GET /auth/me`.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-14 — Role Middleware Shape
+- **Topic:** Auth – how to enforce roles
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Fixed `requireAdmin`, or a `requireRole(...roles)` factory? How to distinguish forbidden from unauthenticated?
+- **Options:** (A) `requireRole(...roles)` factory · (B) fixed `requireAdmin` · (C) factory + `requireAdmin` alias
+- **My Choice:** (A) `requireRole(...roles)` factory, returning 403 for insufficient role and 401 when unauthenticated.
+- **My Justification:** The factory is the standard Express pattern, reuses the same middleware for global roles now and contextual roles later, and keeps 401 (not authenticated) distinct from 403 (authenticated but not allowed).
+- **Mentor Verdict:** Confirmed — `requireRole` reads `req.user.globalRole`; verified via the admin-only probe route. Note: `globalRole` (USER/ADMIN) differs from per-workspace `workspaceRole` (MEMBER/COACH), which is checked contextually in A4.5/C5.8.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-15 — Ownership Policy: Build Now vs Defer
+- **Topic:** Authorization – where centralized access rules live
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** A4.5 is a policy layer, not an endpoint, and no resources exist yet (C5.x). Build it now, defer it, or build + re-audit?
+- **Options:** (A) build the policy layer now · (B) defer until C5.1 · (C) build now + re-audit in C5.x
+- **My Choice:** (A) build a centralized policy layer now.
+- **My Justification:** §9 requires the backend to reject even a guessed id, so the rule must exist before any C5.x route is written; building it afterward risks "security on paper" patching. Data already exists in the seed (Sara is Yassine's active coach) to test it.
+- **Mentor Verdict:** Confirmed — policy lives in `domain/permissions/access-policy.ts` (`assertHabitOwner`, `assertActiveCoachOfMember`, `assertWorkspaceMember`, `canViewHabit`), consumed by C5.x from day one.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
+### MC-16 — CORS / Helmet / Rate Limiting Config
+- **Topic:** Security hardening – HTTP layer
+- **Phase:** 4 (Auth & Security)
+- **Scenario / Question:** Which CORS origin policy and hardening config to use?
+- **Options:** (A) single `FRONTEND_URL` · (B) allow-list (FRONTEND_URL + localhost:5173) · (C) `origin: true`
+- **My Choice:** (B) an allow-list combining `FRONTEND_URL` and `localhost:5173`.
+- **My Justification:** Serves both local Vite dev and the Netlify deployment without weakening security; (C) would violate §9. Helmet uses defaults; auth/AI endpoints get rate limiters per §9.
+- **Mentor Verdict:** Confirmed — helmet defaults + CORS allow-list + `authLimiter`/`aiLimiter`; verified via typecheck.
+- **Status:** [Decided]
+- **Date:** 2026-12-07
+
 ---
 
 ## Rules for this log

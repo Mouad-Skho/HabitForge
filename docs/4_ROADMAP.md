@@ -16,8 +16,8 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 |---|---|---|---|---|
 | 1 | System Design | TBD | ~70% | 🚧 |
 | 2 | Environment Setup | TBD | ~60% | 🚧 |
-| 3 | Database | TBD | ~50% | 🚧 |
-| 4 | Auth & Security | TBD | 0% | ⬜ |
+| 3 | Database | TBD | 100% | ✅ |
+| 4 | Auth & Security | TBD | 100% | ✅ |
 | 5 | Core Backend | TBD | 0% | ⬜ |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
 | 7 | Frontend | TBD | ~5% | ⬜ |
@@ -55,19 +55,19 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | D3.1 | Prisma schema (15 models, enums, relations) | TBD | S1.2 | ✅ |
 | D3.2 | Initial migration applied | TBD | D3.1 | ✅ |
 | D3.3 | Partial indexes + constraints (dedicated migration) | TBD | D3.2 | ✅ |
-| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | 🚧 |
+| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | ✅ |
 | D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ✅ |
 
 ## Phase 4 – Auth & Security
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ⬜ |
-| A4.2 | Login endpoint + token/session (JWT TBD) | TBD | A4.1 | ⬜ |
-| A4.3 | Auth middleware (verify token) | TBD | A4.2 | ⬜ |
-| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ⬜ |
-| A4.5 | Ownership checks (user cannot access others' data) | TBD | A4.4 | ⬜ |
-| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ⬜ |
+| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ✅ |
+| A4.2 | Login endpoint + token/session (JWT access token) | TBD | A4.1 | ✅ |
+| A4.3 | Auth middleware (verify token + isActive check) | TBD | A4.2 | ✅ |
+| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ✅ |
+| A4.5 | Ownership checks (centralized policy layer) | TBD | A4.4 | ✅ |
+| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ✅ |
 
 ## Phase 5 – Core Backend
 
@@ -148,6 +148,6 @@ Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-
 
 ## Open Decisions
 
-- Auth type: JWT vs secure sessions.
+- ~~Auth type: JWT vs secure sessions.~~ → JWT access token (decided: MC-09).
 - LLM provider (free tier).
 - Most `docs/2_...` Section 12 open questions.

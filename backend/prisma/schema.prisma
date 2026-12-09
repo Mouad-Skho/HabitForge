@@ -126,8 +126,7 @@ enum NotificationType {
 model User {
   id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                String
-  email               String? // NULL only after anonymization. Unique on lower(email) -> extras.sql
-  passwordHash        String?    @map("password_hash") // NULL only after anonymization
+  email               String? // NULL only after anonymization. Unique on lower(email) -> migration db_constraints  passwordHash        String?    @map("password_hash") // NULL only after anonymization
   globalRole          GlobalRole @default(USER) @map("global_role")
   timezone            String     @default("UTC")
   isActive            Boolean    @default(true) @map("is_active")
@@ -207,8 +206,7 @@ model CoachAssignment {
   changeRequestsAsCurrent CoachChangeRequest[] @relation("ChangeRequestCurrent")
   changeRequestsAsNew     CoachChangeRequest[] @relation("ChangeRequestNew")
 
-  // Partial indexes (ca_one_active_coach_uq, ca_open_pair_uq, ca_coach_active_idx) -> extras.sql
-  @@map("coach_assignments")
+  // Partial indexes (ca_one_active_coach_uq, ca_open_pair_uq, ca_coach_active_idx) -> migration db_constraints  @@map("coach_assignments")
 }
 
 // ---------------------------------------------------------------------
@@ -216,8 +214,7 @@ model CoachAssignment {
 // ---------------------------------------------------------------------
 model Category {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String // unique on lower(name) -> extras.sql
-  description String?
+  name        String // unique on lower(name) -> migration db_constraints  description String?
   isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -262,7 +259,7 @@ model Habit {
 
   @@unique([id, userId], map: "habits_id_user_uq") // target of composite FKs
   @@index([categoryId], map: "habits_category_idx")
-  // habits_user_status_idx is partial (WHERE deleted_at IS NULL) -> migration extra_db_constraints
+  // habits_user_status_idx is partial (WHERE deleted_at IS NULL) -> migration db_constraints
   @@map("habits")
 }
 
@@ -292,7 +289,7 @@ model StarterAction {
 
   habit Habit @relation(fields: [habitId], references: [id])
 
-  // sa_one_current_uq is partial -> migration extra_db_constraints
+  // sa_one_current_uq is partial -> migration db_constraints
   @@map("starter_actions")
 }
 
@@ -325,7 +322,7 @@ model HabitShare {
   // userId must be a member of workspaceId
   membership WorkspaceMember @relation(fields: [workspaceId, userId], references: [workspaceId, userId], map: "hs_membership_fk")
 
-  // hs_one_active_uq and hs_workspace_active_idx are partial -> extras.sql
+  // hs_one_active_uq and hs_workspace_active_idx are partial -> migration db_constraints
   @@map("habit_shares")
 }
 
@@ -358,7 +355,7 @@ model LateCheckInRequest {
   decidedBy       User?           @relation("LateRequestDecidedBy", fields: [decidedById], references: [id])
 
   @@index([userId, createdAt(sort: Desc)], map: "lcr_user_idx")
-  // lcr_one_open_or_final_uq and lcr_coach_pending_idx are partial -> migration extra_db_constraints
+   // lcr_one_open_or_final_uq and lcr_coach_pending_idx are partial -> migration db_constraints
   @@map("late_check_in_requests")
 }
 
@@ -383,7 +380,7 @@ model CoachChangeRequest {
   newAssignment     CoachAssignment? @relation("ChangeRequestNew", fields: [newAssignmentId], references: [id])
   decidedBy         User?            @relation("ChangeRequestDecidedBy", fields: [decidedById], references: [id])
 
-  // ccr_one_pending_uq and ccr_pending_idx are partial -> migration extra_db_constraints
+  // ccr_one_pending_uq and ccr_pending_idx are partial -> migration db_constraints
   @@map("coach_change_requests")
 }
 
@@ -421,7 +418,7 @@ model Notification {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt(sort: Desc)], map: "notif_user_idx")
-  // notif_unread_idx is partial (WHERE NOT is_read) -> migration extra_db_constraints
+  // notif_unread_idx is partial (WHERE NOT is_read) -> migration db_constraints
   @@map("notifications")
 }
 

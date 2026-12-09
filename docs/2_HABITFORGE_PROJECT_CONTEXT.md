@@ -56,7 +56,7 @@ Security, authorization, privacy, reliability (no lost check-ins), performance, 
 | Database | **PostgreSQL** | **Confirmed** – relational model, FK constraints, transactions, `UNIQUE(habit_id, check_in_date)`, partial unique indexes (one PENDING late request per habit/date), automatic cancellation in transactions |
 | ORM | Prisma | Recommendation |
 | Validation | Zod (Node) + Pydantic (Flask) | Recommendation |
-| Auth | JWT or secure sessions | To decide |
+| Auth | JWT access token (stateless) | Confirmed (MC-09) |
 | Styling | Tailwind CSS | Recommendation |
 | Version control | Git + GitHub (monorepo proposed) | Required / Proposed |
 | Backend/AI deployment | e.g. Railway; DB e.g. Neon | Recommendation, not decided |
