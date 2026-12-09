@@ -73,7 +73,8 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5 | ⬜ |
+| C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
+| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
 | C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ⬜ |
 | C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ⬜ |
 | C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |

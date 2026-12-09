@@ -26,7 +26,7 @@ Legend: **Access** = public / auth / role / owner / coach / Admin.
 | Users | PATCH | /api/users/me | auth | name?,timezone? | 200 | tz change → audit |
 | Users | POST | /api/users/me/deletion-request | auth | reason? | 202 | anonymization |
 | Users | GET | /api/users | Admin | – | 200 | ?search&role |
-| Categories | GET | /api/categories | auth | – | 200 | active only |
+| Categories | GET | /api/categories | auth | – | 200 | exists (active only) |
 | Categories | POST | /api/categories | Admin | name,description? | 201 | |
 | Categories | PATCH | /api/categories/:id | Admin | name?,description?,isActive? | 200 | |
 | Habits | GET | /api/habits | owner | – | 200 | ?status&categoryId |

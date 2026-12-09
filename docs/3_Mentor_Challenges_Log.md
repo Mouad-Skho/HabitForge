@@ -206,6 +206,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-07
 
+### MC-17 — Habit Status Transitions: Where the Logic Lives
+- **Topic:** Core Backend — habit lifecycle (ACTIVE/PAUSED/ARCHIVED)
+- **Phase:** 5 (Core Backend)
+- **Scenario / Question:** Inline `if`s in the service, a pure `domain/habits/habit-state-machine.ts`, or Prisma hooks?
+- **Options:** (A) inline in service · (B) pure state-machine module in `domain/` · (C) Prisma middleware/hooks
+- **My Choice:** (B) a pure state-machine module.
+- **My Justification:** Keeps the domain rule free of Prisma and I/O (mirrors MC-15's policy layer), makes transitions unit-testable without a DB ahead of C5.10, and prevents transition logic from scattering across layers. Side effects (HabitPause open/close) stay in the service.
+- **Mentor Verdict:** Confirmed — `resolveTransition`/`canTransition` guard the rule; `InvalidTransitionError` (409) is translated by the controller. `scheduledDays` is validated by Zod (DAILY => [], SELECTED_DAYS => >= 1 weekday in 1..7).
+- **Status:** [Decided]
+- **Date:** 2026-12-09
+
 ---
 
 ## Rules for this log
