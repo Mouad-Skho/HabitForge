@@ -70,11 +70,19 @@ async function main() {
   console.log("\n-- canViewHabit --");
   const saraSees = await canViewHabit(sara.id, yassineHabit.id);
   console.log(`${saraSees ? "ok" : "FAIL"}    sara can view shared habit of her member`);
-  saraSees ? pass++ : fail++;
+  if (saraSees) {
+    pass++;
+  } else {
+    fail++;
+  }
 
   const linaSees = await canViewHabit(lina.id, yassineHabit.id);
   console.log(`${!linaSees ? "ok" : "FAIL"}    lina cannot view yassine's habit`);
-  !linaSees ? pass++ : fail++;
+  if (!linaSees) {
+    pass++;
+  } else {
+    fail++;
+  }
 
   console.log(`\n${fail === 0 ? "PASS" : "FAIL"}: ${pass} passed, ${fail} failed.`);
   if (fail > 0) process.exitCode = 1;
