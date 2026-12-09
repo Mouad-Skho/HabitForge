@@ -1,9 +1,13 @@
 import { Router } from "express";
 import { prisma } from "./config/prisma.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { habitsRouter } from "./modules/habits/habits.routes.js";
+import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { authLimiter } from "./middleware/rate-limit.middleware.js";
 export const router = Router();
 router.use("/auth", authLimiter, authRouter);
+router.use("/habits", habitsRouter);
+router.use("/categories", categoriesRouter);
 router.get("/health", (_req, res) => res.json({ status: "ok api" }));
 router.get("/health/db", async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
