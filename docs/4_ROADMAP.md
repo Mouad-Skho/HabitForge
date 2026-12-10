@@ -18,7 +18,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | 2 | Environment Setup | TBD | ~60% | 🚧 |
 | 3 | Database | TBD | 100% | ✅ |
 | 4 | Auth & Security | TBD | 100% | ✅ |
-| 5 | Core Backend | TBD | ~25% | 🚧 |
+| 5 | Core Backend | TBD | ~30% | 🚧 |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
 | 7 | Frontend | TBD | ~5% | ⬜ |
 | 8 | Integration & Testing | TBD | 0% | ⬜ |
@@ -76,7 +76,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
 | C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
 | C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ✅ |
-| C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ⬜ |
+| C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1 | 🚧 |
 | C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
 | C5.6 | Scheduling: occurrences, deadlines, DST | TBD | C5.1 | ⬜ |
@@ -84,6 +84,11 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | C5.8 | Habit Shares + Coach Assignments + Workspaces | TBD | A4.4 | ⬜ |
 | C5.9 | Dashboard aggregation | TBD | C5.4 | ⬜ |
 | C5.10 | Unit tests (streak, deadlines, DST, ownership) | TBD | C5.5 | ⬜ |
+
+> **Regression harness (done):** `backend/prisma/verify_all.ts` + `npm run verify` runs a
+> cross-module regression check (state-machine, auth, categories, habits/access-policy,
+> starter-actions `is_current`). Merged via PR #4; extend it with one line per new module.
+> Foundation for C5.10 / MC-20.
 
 ## Phase 6 – AI Integration
 
@@ -147,8 +152,18 @@ Per `CONTRIBUTING.md`:
 Claiming a task: pick any ⬜ task whose dependencies are ✅, write your name in `Owner`, set its Status to 🚧, and open a branch.
 Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-calculator`).
 
+## Merged Pull Requests
+
+| PR | Branch | Scope | Status |
+|---|---|---|---|
+| #1 | feature/c5.1-habit-crud | C5.1 Habit CRUD + state machine; categories read-only | ✅ merged |
+| #2 | fix/auth-password-hash-field | Restore `passwordHash` field (login 500) | ✅ merged |
+| #3 | feature/c5.2-starter-actions | C5.2 Starter Actions + route-param validation (MC-19) | ✅ merged |
+| #4 | feature/testing-harness | Regression harness (`verify_all`) + `npm run verify` (MC-20) | ✅ merged |
+
 ## Open Decisions
 
 - ~~Auth type: JWT vs secure sessions.~~ → JWT access token (decided: MC-09).
+- ~~Testing standard: manual scripts vs unified harness vs Vitest.~~ → unified regression harness now (`npm run verify`); migrate to Vitest when the first pure unit lands (decided: MC-20).
 - LLM provider (free tier).
 - Most `docs/2_...` Section 12 open questions.
