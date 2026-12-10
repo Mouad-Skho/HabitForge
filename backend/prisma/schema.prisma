@@ -126,7 +126,8 @@ enum NotificationType {
 model User {
   id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                String
-  email               String? // NULL only after anonymization. Unique on lower(email) -> migration db_constraints  passwordHash        String?    @map("password_hash") // NULL only after anonymization
+  email               String? // NULL only after anonymization. Unique on lower(email) -> migration db_constraints
+  passwordHash        String?    @map("password_hash") // NULL only after anonymization
   globalRole          GlobalRole @default(USER) @map("global_role")
   timezone            String     @default("UTC")
   isActive            Boolean    @default(true) @map("is_active")
