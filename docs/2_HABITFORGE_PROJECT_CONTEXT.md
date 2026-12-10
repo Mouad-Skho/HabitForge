@@ -162,7 +162,7 @@ Key tables/fields:
 - coach_assignments: id, workspace_id, coach_member_id, member_id (both → workspace_members.id), initiated_by (ADMIN/COACH), status (PENDING/ACTIVE/ENDED/REJECTED), created_at, ended_at. A Coach invitation is a PENDING row until the User accepts. Reassignment creates a new row; rows are never deleted.
 - categories: id, name, description, is_active
 - habits: id, user_id, category_id, title, goal, cadence, preferred_time, status, current_streak, best_streak, created_at → **must be extended** with scheduling info decided in chat: `frequency` (Daily / Selected Days), `scheduled_days`
-- starter_actions: habit_id, action_text, explanation, next_step, source (AI/template/user), created_at
+- starter_actions: habit_id, action_text, explanation, next_step, source (AI/template/user), is_current (one current per habit, partial unique `sa_one_current_uq`), created_at
 - check_ins: habit_id, check_in_date, status, skip_reason, reflection_note, timestamps; **UNIQUE(habit_id, check_in_date)**
 - weekly_nudges: user_id, week_start, highlights, friction_points, next_week_actions (JSON), is_read, is_helpful
 - notifications: user_id, type, title, message, is_read

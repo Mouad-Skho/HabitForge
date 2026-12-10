@@ -18,7 +18,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | 2 | Environment Setup | TBD | ~60% | 🚧 |
 | 3 | Database | TBD | 100% | ✅ |
 | 4 | Auth & Security | TBD | 100% | ✅ |
-| 5 | Core Backend | TBD | 0% | ⬜ |
+| 5 | Core Backend | TBD | ~25% | 🚧 |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
 | 7 | Frontend | TBD | ~5% | ⬜ |
 | 8 | Integration & Testing | TBD | 0% | ⬜ |
@@ -75,7 +75,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 |---|---|---|---|---|
 | C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
 | C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
-| C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ⬜ |
+| C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ✅ |
 | C5.3 | Check-in API (4 statuses, unique per date) | TBD | C5.1 | ⬜ |
 | C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
