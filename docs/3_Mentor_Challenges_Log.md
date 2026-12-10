@@ -217,6 +217,28 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-09
 
+### MC-18 — One Current Starter Action per Habit
+- **Topic:** Core Backend — starter_actions history & `is_current`
+- **Phase:** 5 (Core Backend)
+- **Scenario / Question:** `docs/2` defines `starter_actions` without `is_current`, yet `schema.prisma` enforces a partial unique `sa_one_current_uq`. How to guarantee a single current action?
+- **Options:** (A) keep `is_current` + transaction · (B) drop it, use `createdAt` only · (C) keep it + update `docs/2`
+- **My Choice:** (C) keep `is_current`, invalidate the old row inside a transaction, and update `docs/2`.
+- **My Justification:** `schema.prisma` is the executable source of truth and the partial unique index is already applied/tested; `docs/2` must be aligned to remove the doc/schema conflict.
+- **Mentor Verdict:** Confirmed — in `createStarterAction`, `updateMany(isCurrent=true -> false)` runs before `create(isCurrent=true)` inside `$transaction` (Postgres checks the partial index immediately, so order is mandatory). `docs/2` updated.
+- **Status:** [Decided]
+- **Date:** 2026-12-09
+
+### MC-19 — Centralizing Route-Parameter Validation
+- **Topic:** Backend — validating path params before the handler
+- **Phase:** 5 (Core Backend)
+- **Scenario / Question:** `:id` params reach the service unchecked; an invalid/empty id produced a 500 (`INTERNAL_ERROR`) instead of a clear client error. Where should format validation live?
+- **Options:** (A) inline checks in each controller · (B) a shared `validateUuidParam(...names)` middleware factory · (C) rely on Prisma to reject bad ids
+- **My Choice:** (B) a shared middleware factory `validateUuidParam(...names)` in `middleware/validate-params.middleware.ts`.
+- **My Justification:** Mirrors the `requireRole(...roles)` factory (MC-14) for architectural consistency, rejects a malformed request with `400` before any DB call (no wasted Prisma queries), and is reusable across `habits` / `starter-actions` / `checkins` / `workspaces` under one rule. (C) leaks internal errors as `500` and couples validation to the ORM.
+- **Mentor Verdict:** Confirmed — mounted as route-level middleware (e.g. `habitsRouter.use("/:id/starter-actions", validateUuidParam("id"), ...)`), so every nested handler is guarded at once. Silver-lining note: this is an independent defensive improvement, tracked here rather than buried in the C5.2 commit.
+- **Status:** [Decided]
+- **Date:** 2026-12-09
+
 ---
 
 ## Rules for this log
