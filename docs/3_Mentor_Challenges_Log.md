@@ -239,6 +239,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-09
 
+### MC-20 — Testing Standard for the Backend
+- **Topic:** Quality / Testing — how the backend guards against regressions
+- **Phase:** 5 (Core Backend)
+- **Scenario / Question:** `npm test` passed with `--passWithNoTests` (no real tests), and the C5.2 `is_current` logic had no automated guard. Which testing approach do we adopt now: (A) keep the manual `verify_*` scripts, (B) a unified regression harness, (C) a full Vitest suite?
+- **Options:** (A) manual scripts only · (B) unified regression harness now · (C) Vitest suite from the start
+- **My Choice:** (B) a single-command regression harness (`backend/prisma/verify_all.ts`, exposed as `npm run verify`) covering all completed modules, with a documented migration to Vitest when the first pure unit lands.
+- **My Justification:** Mirrors the existing `verify_*` script pattern (low friction), grows by one line per feature, and returns `exitCode = 1` so it can be wired into CI as a guard rail. The harness is non-destructive (its single write-check rolls back in `finally`). Deferring Vitest avoids config overhead until a pure unit (e.g. `checkin-window`, C5.3) makes it worthwhile.
+- **Mentor Verdict:** Confirmed — `npm run verify` reports PASS across state-machine, auth, categories, habits/access-policy and starter-actions `is_current`. CI wiring and Vitest migration are both planned follow-ups.
+- **Status:** [Decided]
+- **Date:** 2026-12-10
+
 ---
 
 ## Rules for this log
