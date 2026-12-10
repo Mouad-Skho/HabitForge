@@ -76,10 +76,10 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
 | C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
 | C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ✅ |
-| C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1 | 🚧 |
+| C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1, C5.6 | 🔒 |
 | C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
-| C5.6 | Scheduling: occurrences, deadlines, DST | TBD | C5.1 | ⬜ |
+| C5.6 | Scheduling: occurrences, deadlines, DST | Mouad-Skho | C5.1 | 🚧 |
 | C5.7 | Late Check-in Requests module | TBD | C5.3 | ⬜ |
 | C5.8 | Habit Shares + Coach Assignments + Workspaces | TBD | A4.4 | ⬜ |
 | C5.9 | Dashboard aggregation | TBD | C5.4 | ⬜ |
