@@ -160,10 +160,16 @@ Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-
 | #2 | fix/auth-password-hash-field | Restore `passwordHash` field (login 500) | ✅ merged |
 | #3 | feature/c5.2-starter-actions | C5.2 Starter Actions + route-param validation (MC-19) | ✅ merged |
 | #4 | feature/testing-harness | Regression harness (`verify_all`) + `npm run verify` (MC-20) | ✅ merged |
+| #5 | docs/close-c5.2-harness | Close C5.2 + record harness (MC-20), merged-PR log, phase-5 progress | ✅ merged |
+| #6 | docs/c5.3-depends-c5.6 | Block C5.3 on C5.6; start C5.6 | ✅ merged |
+| #7 | ci/add-verify-harness | CI: seed DB + run regression harness (MC-20) | ✅ merged |
+| #8 | fix/schema-comment-swallow | Un-swallow `Category.description` + `CoachAssignment` `@@map` | ✅ merged |
+| #9 | chore/seed-guard | Refuse seeding non-local databases (MC-21) | ✅ merged |
 
 ## Open Decisions
 
 - ~~Auth type: JWT vs secure sessions.~~ → JWT access token (decided: MC-09).
 - ~~Testing standard: manual scripts vs unified harness vs Vitest.~~ → unified regression harness now (`npm run verify`); migrate to Vitest when the first pure unit lands (decided: MC-20).
+- ~~Seeding a shared DB by accident.~~ → code guard refuses non-local hosts + per-developer Neon branch (decided: MC-21).
 - LLM provider (free tier).
 - Most `docs/2_...` Section 12 open questions.
