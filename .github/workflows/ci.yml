@@ -107,11 +107,17 @@ jobs:
       - name: Apply database migrations
         run: npx prisma migrate deploy
 
+      - name: Seed database
+        run: npm run db:seed
+
       - name: Lint
         run: npm run lint
 
       - name: Run tests
         run: npm test
+
+      - name: Regression harness (verify_all)
+        run: npm run verify
 
   # ==========================================
   # AI SERVICE
