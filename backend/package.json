@@ -38,6 +38,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/luxon": "^3.7.6",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
