@@ -87,8 +87,11 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 > **Regression harness (done):** `backend/prisma/verify_all.ts` + `npm run verify` runs a
 > cross-module regression check (state-machine, auth, categories, habits/access-policy,
-> starter-actions `is_current`). Merged via PR #4; extend it with one line per new module.
-> Foundation for C5.10 / MC-20.
+> starter-actions `is_current`, scheduling pure unit). Merged via PR #4; extend it with one
+> line per new module. Foundation for C5.10 / MC-20.
+> **Scheduling domain unit (MC-22/23):** `backend/src/domain/scheduling/occurrence.ts` — pure
+> Luxon module (occurrences, DST C1/C2, `DeadlinePolicy` FIXED_LOCAL|RELATIVE). Merged via PR #11;
+> service wiring still pending.
 
 ## Phase 6 – AI Integration
 
@@ -165,6 +168,8 @@ Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-
 | #7 | ci/add-verify-harness | CI: seed DB + run regression harness (MC-20) | ✅ merged |
 | #8 | fix/schema-comment-swallow | Un-swallow `Category.description` + `CoachAssignment` `@@map` | ✅ merged |
 | #9 | chore/seed-guard | Refuse seeding non-local databases (MC-21) | ✅ merged |
+| #10 | docs/mc-21-seed-guard | Record MC-21 seed guard + sync merged-PR log (#5-#9) | ✅ merged |
+| #11 | feature/c5.6-scheduling-occurrence | Pure scheduling occurrence + deadline policies (MC-22/23) | ✅ merged |
 
 ## Open Decisions
 
