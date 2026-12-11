@@ -82,6 +82,11 @@ function streaks(rows: Row[]) {
 
 // --------------------------------------------------------------------- main
 async function main() {
+  const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+  const isLocal = host === "localhost" || host === "127.0.0.1";
+  if (!isLocal && process.env.ALLOW_REMOTE_SEED !== "true") {
+    throw new Error(`Refusing to seed non-local database (${host}). Set ALLOW_REMOTE_SEED=true to override.`);
+  }
   if (process.env.NODE_ENV === "production") {
     throw new Error("Refusing to seed with NODE_ENV=production");
   }
