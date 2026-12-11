@@ -261,6 +261,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-11
 
+### MC-23 — Scheduling Unit Shape & Deadline Representation (C5.6)
+- **Topic:** Domain / Scheduling — where occurrence & deadline logic lives, and how deadlines are modelled
+- **Phase:** 5 (Core Backend) · C5.6
+- **Scenario / Question:** C5.6 must resolve occurrences, DST transitions and deadlines. Where does the logic live, and how do we represent a "deadline" (relative vs fixed) given the schema has no field distinguishing them?
+- **Options:** (A) logic in the service layer · (B) pure `domain/scheduling/occurrence.ts` + a `DeadlinePolicy` union with no DB field · (C) pure module + an explicit `deadlineKind` column
+- **My Choice:** (B) — a pure Luxon-based module (`occurrence.ts`), with deadlines modelled as a discriminated union `DeadlinePolicy = FIXED_LOCAL | RELATIVE` and **no schema change**.
+- **My Justification:** Matches MC-22 (pure, DB-free, testable) and keeps the DB untouched (no migration). The current editing window (next occurrence's `scheduled_time`, ctx Editing Deadline) is the special case `FIXED_LOCAL`; a `RELATIVE` policy stays available for future rules (e.g. auto-`MISSED`) without breaking callers. Mirrors the pure style of `habit-state-machine.ts`.
+- **Mentor Verdict:** Confirmed — `FIXED_LOCAL` honors C7 (no DST extension) and `RELATIVE` honors C6 (shifts with the occurrence). A TC matrix (1-10) covers DAILY/SELECTED_DAYS, forward-gap, backward-ambiguity, isolation, deadline, and cross-timezone cases.
+- **Status:** [Decided]
+- **Date:** 2026-12-11
+
 ---
 
 ## Rules for this log
