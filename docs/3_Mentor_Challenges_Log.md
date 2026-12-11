@@ -250,6 +250,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-10
 
+### MC-21 — Guarding the Seed Against Non-Local Databases
+- **Topic:** Data safety / Dev environment — where the destructive seed may run
+- **Phase:** 5 (Core Backend) · tooling
+- **Scenario / Question:** `prisma db seed` begins with `TRUNCATE ... CASCADE` and pointed at the shared Neon database, so a single local run could wipe teammates' data. How do we protect against this: (A) rely on manual care, (B) add a code guard that refuses non-local hosts, (C) move seeding to a per-developer Neon branch?
+- **Options:** (A) manual care only · (B) code guard refusing non-local hosts · (C) per-developer Neon branch
+- **My Choice:** (B) + (C) combined — a fast-fail guard in `seed.ts` that refuses any non-local host unless `ALLOW_REMOTE_SEED=true`, plus each developer seeding only their own Neon branch (never the shared DB).
+- **My Justification:** Turns a silent, irreversible risk (`TRUNCATE` on a shared resource) into a fail-fast constraint, matching the existing `NODE_ENV=production` guard pattern. CI is unaffected because it uses a local Postgres service host (`localhost`). Documented in `backend/.env.example` so teammates know the override.
+- **Mentor Verdict:** Confirmed — the guard reads the DB host, blocks remote hosts by default, and stays overridable per-command (`$env:ALLOW_REMOTE_SEED="true"; npm run db:seed`). This is the design-time counterpart to the CI seeding step (MC-20).
+- **Status:** [Decided]
+- **Date:** 2026-12-11
+
 ---
 
 ## Rules for this log
