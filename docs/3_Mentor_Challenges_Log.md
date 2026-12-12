@@ -261,6 +261,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-11
 
+### MC-22 — Scheduling Logic in a Pure Domain Unit (C5.6)  _(backfilled 2026-12-11)_
+- **Topic:** Domain / Scheduling — where occurrence computation lives
+- **Phase:** 5 (Core Backend) · C5.6
+- **Scenario / Question:** Occurrence generation and DST handling could live in the service layer or in a dedicated pure unit. Where should it go?
+- **Options:** (A) inside the service · (B) a pure `domain/scheduling/occurrence.ts` module using Luxon
+- **My Choice:** (B) — all scheduling logic in a pure, DB-free, framework-free module built on Luxon.
+- **My Justification:** Keeps DST/timezone math isolated from Express and Prisma, making it directly testable and mirroring the pure style of `habit-state-machine.ts`. Prevents duplicating calendar math across services.
+- **Mentor Verdict:** Confirmed — validated by PR #11 and the TC-01..10 matrix in `verify_all`. Recorded retroactively: the decision was made during C5.6 but its log entry was initially omitted.
+- **Status:** [Decided]
+- **Date:** 2026-12-11
+
 ### MC-23 — Scheduling Unit Shape & Deadline Representation (C5.6)
 - **Topic:** Domain / Scheduling — where occurrence & deadline logic lives, and how deadlines are modelled
 - **Phase:** 5 (Core Backend) · C5.6
@@ -271,6 +282,28 @@ Each challenge records:
 - **Mentor Verdict:** Confirmed — `FIXED_LOCAL` honors C7 (no DST extension) and `RELATIVE` honors C6 (shifts with the occurrence). A TC matrix (1-10) covers DAILY/SELECTED_DAYS, forward-gap, backward-ambiguity, isolation, deadline, and cross-timezone cases.
 - **Status:** [Decided]
 - **Date:** 2026-12-11
+
+### MC-24 — Check-in Editing Window (C5.3)
+- **Topic:** Domain / Check-ins — where the editing-deadline rule lives and how it is enforced
+- **Phase:** 5 (Core Backend) · C5.3
+- **Scenario / Question:** C5.3 allows editing a Check-in until the next occurrence's `scheduled_time`. Where does that window logic live, and what is the scope of the first C5.3 PR: (A) a pure `domain/checkins/checkin-window.ts` consuming scheduling output, plus POST/GET/PATCH, with auto-`MISSED` deferred — or (B) put the window logic in the service and generate `MISSED` inside C5.3?
+- **Options:** (A) pure window unit (reuses `editingDeadlineUtc`) + register/read/edit, auto-`MISSED` deferred · (B) window logic in service + auto-`MISSED` now · (C) register/read only (defer edits)
+- **My Choice:** (A) — a pure `checkin-window.ts` unit built on C5.6's `editingDeadlineUtc`, three endpoints (POST/GET/PATCH), all four statuses accepted, and automatic `MISSED` generation deferred.
+- **My Justification:** Keeps the deadline rule pure and testable (mirrors MC-22/MC-23), reusing scheduling output instead of duplicating DST/timezone math. The unique `(habitId, checkInDate)` constraint already enforces one check-in per day (ctx). Auto-`MISSED` needs a scheduled sweep (cron/background) and deserves its own decision, so it is out of scope here.
+- **Mentor Verdict:** Confirmed — the window is a pure function over (config, local date, now); the service computes `now` server-side and PATCH rejects after the deadline (E3/E4/E5). This also validates the earlier decision to block C5.3 on C5.6.
+- **Status:** [Decided]
+- **Date:** 2026-12-11
+
+### MC-25 — Check-ins Route Surface Alignment (C5.3)
+- **Topic:** API design — the URL surface of the check-ins endpoints
+- **Phase:** 5 (Core Backend) · C5.3
+- **Scenario / Question:** The first C5.3 build nested all three endpoints under the habit (`/habits/:id/check-ins`), but the approved `docs/api/rest-endpoints.md` defines create/edit at the root (`POST /api/checkins`, `PATCH /api/checkins/:id`) and only the read nested (`GET /api/habits/:id/checkins`). Which side moves: (A) change the code to match the documented surface, or (B) change the docs to match the code?
+- **Options:** (A) match code to the approved docs · (B) match docs to the existing code
+- **My Choice:** (A) — reshape the routes to the documented surface.
+- **My Justification:** `rest-endpoints.md` is the agreed source of truth (S1.3) and the frontend API client is derived from it, so the code must follow the doc, not the reverse. Placing create/edit at the root also matches the payload, which already carries `habitId` in the body.
+- **Mentor Verdict:** Confirmed — `POST /api/checkins`, `PATCH /api/checkins/:id`, `GET /api/habits/:id/checkins`. For edits the service derives `habitId` from the loaded record and still enforces ownership via `loadSchedule`.
+- **Status:** [Decided]
+- **Date:** 2026-12-12
 
 ---
 

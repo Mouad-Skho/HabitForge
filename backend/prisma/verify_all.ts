@@ -6,6 +6,7 @@
  * Run:  npx tsx prisma/verify_all.ts
  */
 import { HabitStatus } from "@prisma/client";
+import { DateTime } from "luxon";
 import { prisma } from "../src/config/prisma.js";
 import { loginUser, AuthError } from "../src/modules/auth/auth.service.js";
 import {
@@ -27,6 +28,15 @@ import {
   editingDeadlineUtc,
   type ScheduleConfig,
 } from "../src/domain/scheduling/occurrence.js";
+import {
+  checkInEditDeadlineUtc,
+  isCheckInEditable,
+} from "../src/domain/checkins/checkin-window.js";
+import {
+  createCheckIn,
+  listCheckIns,
+  ConflictError,
+} from "../src/modules/checkins/checkins.service.js";
 
 type ErrorCtor = new (...args: never[]) => Error;
 
@@ -237,6 +247,59 @@ async function main(): Promise<void> {
   const nxt = nextOccurrenceAfter(selDays, monday.instantUtc, 30);
   if (nxt && nxt.localDate === "2026-03-11") ok("next occurrence after Mon is Wed (skip Tue)");
   else ko("next occurrence after Mon is Wed", nxt?.localDate ?? "null");
+
+  // ---- 7. Check-in editing window (pure, C5.3 / MC-24) ----
+  console.log("\n-- check-in window (pure) --");
+
+  // Check-in dated Mon 2026-03-09 -> deadline is next occurrence = Tue 03-10 08:00 local.
+  const ciDeadline = checkInEditDeadlineUtc(dailyTz, "2026-03-09");
+  const tueOcc = resolveOccurrence(dailyTz, "2026-03-10").instantUtc;
+  if (ciDeadline && ciDeadline.toMillis() === tueOcc.toMillis()) {
+    ok("CW-01 deadline = next occurrence (Tue 08:00)");
+  } else ko("CW-01 deadline = next occurrence", ciDeadline ? ciDeadline.toISO() ?? "invalid" : "null");
+
+  // Editable well before the deadline (Mon 20:00 local).
+  const monEvening = DateTime.fromISO("2026-03-09T20:00", { zone: dailyTz.timezone }).toUTC();
+  if (isCheckInEditable(dailyTz, "2026-03-09", monEvening)) ok("CW-02 editable before deadline");
+  else ko("CW-02 editable before deadline");
+
+  // Still editable just before (Tue 07:30 local).
+  const tue0730 = DateTime.fromISO("2026-03-10T07:30", { zone: dailyTz.timezone }).toUTC();
+  if (isCheckInEditable(dailyTz, "2026-03-09", tue0730)) ok("CW-03 editable at Tue 07:30 (example)");
+  else ko("CW-03 editable at Tue 07:30");
+
+  // Blocked exactly at the deadline (Tue 08:00 local) and after (08:01).
+  const tue0800 = DateTime.fromISO("2026-03-10T08:00", { zone: dailyTz.timezone }).toUTC();
+  const tue0801 = DateTime.fromISO("2026-03-10T08:01", { zone: dailyTz.timezone }).toUTC();
+  if (!isCheckInEditable(dailyTz, "2026-03-09", tue0800) && !isCheckInEditable(dailyTz, "2026-03-09", tue0801)) {
+    ok("CW-04 blocked at/after deadline (Tue 08:00)");
+  } else ko("CW-04 blocked at/after deadline");
+
+  // ---- 8. Check-ins module (DB-backed, C5.3) ----
+  console.log("\n-- check-ins (db) --");
+  const farDate = "2099-01-01";
+  let ciId: string | undefined;
+  try {
+    const created = await createCheckIn(yassine.id, habit.id, {
+      checkInDate: farDate,
+      status: "FULL_COMPLETED",
+      reflectionNote: "regression check",
+    });
+    ciId = created.id;
+    const listed = await listCheckIns(yassine.id, habit.id);
+    if (listed.some((c) => c.id === created.id)) ok("create + list check-in (owner)");
+    else ko("create + list check-in (owner)", "created row not found in list");
+
+    await expectThrow(
+      "duplicate check-in date rejected (unique)",
+      () => createCheckIn(yassine.id, habit.id, { checkInDate: farDate, status: "STARTER_COMPLETED" }),
+      ConflictError,
+    );
+  } catch (err) {
+    ko("create + list check-in (owner)", (err as Error).message);
+  } finally {
+    if (ciId) await prisma.checkIn.delete({ where: { id: ciId } }).catch(() => undefined);
+  }
 
   // ---- summary ----
   console.log(`\n${fail === 0 ? "PASS" : "FAIL"}: ${pass} passed, ${fail} failed.`);
