@@ -18,7 +18,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | 2 | Environment Setup | TBD | ~60% | 🚧 |
 | 3 | Database | TBD | 100% | ✅ |
 | 4 | Auth & Security | TBD | 100% | ✅ |
-| 5 | Core Backend | TBD | ~30% | 🚧 |
+| 5 | Core Backend | TBD | ~45% | 🚧 |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
 | 7 | Frontend | TBD | ~5% | ⬜ |
 | 8 | Integration & Testing | TBD | 0% | ⬜ |
@@ -76,10 +76,10 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
 | C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
 | C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ✅ |
-| C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1, C5.6 | 🔒 |
+| C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1, C5.6 | ✅ |
 | C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
-| C5.6 | Scheduling: occurrences, deadlines, DST | Mouad-Skho | C5.1 | 🚧 |
+| C5.6 | Scheduling: occurrences, deadlines, DST | Mouad-Skho | C5.1 | ✅ |
 | C5.7 | Late Check-in Requests module | TBD | C5.3 | ⬜ |
 | C5.8 | Habit Shares + Coach Assignments + Workspaces | TBD | A4.4 | ⬜ |
 | C5.9 | Dashboard aggregation | TBD | C5.4 | ⬜ |
@@ -87,11 +87,11 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 > **Regression harness (done):** `backend/prisma/verify_all.ts` + `npm run verify` runs a
 > cross-module regression check (state-machine, auth, categories, habits/access-policy,
-> starter-actions `is_current`, scheduling pure unit). Merged via PR #4; extend it with one
-> line per new module. Foundation for C5.10 / MC-20.
+> starter-actions `is_current`, scheduling, check-in window, check-ins db) — 26 checks, all green.
+> Merged via PR #4; extend it with one line per new module. Foundation for C5.10 / MC-20.
 > **Scheduling domain unit (MC-22/23):** `backend/src/domain/scheduling/occurrence.ts` — pure
 > Luxon module (occurrences, DST C1/C2, `DeadlinePolicy` FIXED_LOCAL|RELATIVE). Merged via PR #11;
-> service wiring still pending.
+> now wired into the check-ins service.
 
 ## Phase 6 – AI Integration
 
