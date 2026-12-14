@@ -14,11 +14,11 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 | Phase | Title | Owner | Progress | Status |
 |---|---|---|---|---|
-| 1 | System Design | TBD | ~70% | 🚧 |
-| 2 | Environment Setup | TBD | ~60% | 🚧 |
-| 3 | Database | TBD | 100% | ✅ |
-| 4 | Auth & Security | TBD | 100% | ✅ |
-| 5 | Core Backend | TBD | ~45% | 🚧 |
+| 1 | System Design | Mouad-Skho | ~70% | 🚧 |
+| 2 | Environment Setup | Mouad-Skho | ~60% | 🚧 |
+| 3 | Database | Mouad-Skho | 100% | ✅ |
+| 4 | Auth & Security | Mouad-Skho | 100% | ✅ |
+| 5 | Core Backend | Mouad-Skho | ~55% | 🚧 |
 | 6 | AI Integration | TBD | ~5% | ⬜ |
 | 7 | Frontend | TBD | ~5% | ⬜ |
 | 8 | Integration & Testing | TBD | 0% | ⬜ |
@@ -30,54 +30,54 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| S1.1 | Finalize Business Rules (Section 6) | TBD | – | ✅ |
-| S1.2 | Final ERD + Prisma schema | TBD | S1.1 | ✅ |
-| S1.3 | Enumerate REST API endpoints (input/output/status codes) | TBD | S1.1 | ✅ |
-| S1.4 | Workflows: Create Habit, Daily Check-in, Weekly Nudge | TBD | S1.1 | ✅ |
+| S1.1 | Finalize Business Rules (Section 6) | Mouad-Skho | – | ✅ |
+| S1.2 | Final ERD + Prisma schema | Mouad-Skho | S1.1 | ✅ |
+| S1.3 | Enumerate REST API endpoints (input/output/status codes) | Mouad-Skho | S1.1 | ✅ |
+| S1.4 | Workflows: Create Habit, Daily Check-in, Weekly Nudge | Mouad-Skho | S1.1 | ✅ |
 | S1.5 | UML: Use Case, ER, Class, Sequence, Activity | TBD | S1.2 | ⬜ |
 
 ## Phase 2 – Environment Setup
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| E2.1 | Monorepo folders (frontend/ backend/ ai-service/ docs/) | TBD | – | ✅ |
-| E2.2 | Frontend running: React + Vite + TS + Tailwind 4 | TBD | – | ✅ |
-| E2.3 | Backend running: Express 5 + TS + serverless-http | TBD | – | ✅ |
-| E2.4 | AI service running: Flask + Pydantic | TBD | – | ✅ |
-| E2.5 | PostgreSQL local + Neon (pooled/direct URLs) | TBD | – | 🚧 |
-| E2.6 | GitHub repo + CI (ci.yml, 3 jobs) | TBD | – | 🚧 |
+| E2.1 | Monorepo folders (frontend/ backend/ ai-service/ docs/) | Mouad-Skho | – | ✅ |
+| E2.2 | Frontend running: React + Vite + TS + Tailwind 4 | Mouad-Skho | – | ✅ |
+| E2.3 | Backend running: Express 5 + TS + serverless-http | Mouad-Skho | – | ✅ |
+| E2.4 | AI service running: Flask + Pydantic | Mouad-Skho | – | ✅ |
+| E2.5 | PostgreSQL local + Neon (pooled/direct URLs) | Mouad-Skho | – | 🚧 |
+| E2.6 | GitHub repo + CI (ci.yml, 3 jobs) | Mouad-Skho | – | 🚧 |
 | E2.7 | Verify 3 health checks (api, db, ai) | TBD | E2.5 | ⬜ |
 
 ## Phase 3 – Database
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| D3.1 | Prisma schema (15 models, enums, relations) | TBD | S1.2 | ✅ |
-| D3.2 | Initial migration applied | TBD | D3.1 | ✅ |
-| D3.3 | Partial indexes + constraints (dedicated migration) | TBD | D3.2 | ✅ |
-| D3.4 | Synthetic seed data (seed.ts) | TBD | D3.2 | ✅ |
-| D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | TBD | D3.3 | ✅ |
+| D3.1 | Prisma schema (15 models, enums, relations) | Mouad-Skho | S1.2 | ✅ |
+| D3.2 | Initial migration applied | Mouad-Skho | D3.1 | ✅ |
+| D3.3 | Partial indexes + constraints (dedicated migration) | Mouad-Skho | D3.2 | ✅ |
+| D3.4 | Synthetic seed data (seed.ts) | Mouad-Skho | D3.2 | ✅ |
+| D3.5 | Verify constraints (UNIQUE habit/date, partial unique) | Mouad-Skho | D3.3 | ✅ |
 
 ## Phase 4 – Auth & Security
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| A4.1 | Register endpoint + password hashing (bcrypt) | TBD | D3.1 | ✅ |
-| A4.2 | Login endpoint + token/session (JWT access token) | TBD | A4.1 | ✅ |
-| A4.3 | Auth middleware (verify token + isActive check) | TBD | A4.2 | ✅ |
-| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | TBD | A4.3 | ✅ |
-| A4.5 | Ownership checks (centralized policy layer) | TBD | A4.4 | ✅ |
-| A4.6 | helmet, CORS, rate limiting on auth/AI | TBD | A4.1 | ✅ |
+| A4.1 | Register endpoint + password hashing (bcrypt) | Mouad-Skho | D3.1 | ✅ |
+| A4.2 | Login endpoint + token/session (JWT access token) | Mouad-Skho | A4.1 | ✅ |
+| A4.3 | Auth middleware (verify token + isActive check) | Mouad-Skho | A4.2 | ✅ |
+| A4.4 | Role middleware (ADMIN / COACH / MEMBER) | Mouad-Skho | A4.3 | ✅ |
+| A4.5 | Ownership checks (centralized policy layer) | Mouad-Skho | A4.4 | ✅ |
+| A4.6 | helmet, CORS, rate limiting on auth/AI | Mouad-Skho | A4.1 | ✅ |
 
 ## Phase 5 – Core Backend
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| C5.0 | Categories (read-only `GET /api/categories`) – support module | TBD | A4.5 | ✅ |
-| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | TBD | A4.5, C5.0 | ✅ |
-| C5.2 | Starter Actions module (history, is_current) | TBD | C5.1 | ✅ |
+| C5.0 | Categories (read-only `GET /api/categories`) – support module | Mouad-Skho | A4.5 | ✅ |
+| C5.1 | Habit CRUD (create/edit/pause/resume/archive) | Mouad-Skho | A4.5, C5.0 | ✅ |
+| C5.2 | Starter Actions module (history, is_current) | Mouad-Skho | C5.1 | ✅ |
 | C5.3 | Check-in API (4 statuses, unique per date) | Mouad-Skho | C5.1, C5.6 | ✅ |
-| C5.4 | Streak domain: streak-calculator.ts | TBD | C5.3 | ⬜ |
+| C5.4 | Streak domain: streak-calculator.ts | Mouad-Skho | C5.3 | ✅ |
 | C5.5 | Completion Rate (Eligible Days) | TBD | C5.4 | ⬜ |
 | C5.6 | Scheduling: occurrences, deadlines, DST | Mouad-Skho | C5.1 | ✅ |
 | C5.7 | Late Check-in Requests module | TBD | C5.3 | ⬜ |
@@ -87,11 +87,14 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 
 > **Regression harness (done):** `backend/prisma/verify_all.ts` + `npm run verify` runs a
 > cross-module regression check (state-machine, auth, categories, habits/access-policy,
-> starter-actions `is_current`, scheduling, check-in window, check-ins db) — 26 checks, all green.
+> starter-actions `is_current`, scheduling, check-in window, check-ins db, streak calculator)
+> — 38 checks, all green.
 > Merged via PR #4; extend it with one line per new module. Foundation for C5.10 / MC-20.
 > **Scheduling domain unit (MC-22/23):** `backend/src/domain/scheduling/occurrence.ts` — pure
 > Luxon module (occurrences, DST C1/C2, `DeadlinePolicy` FIXED_LOCAL|RELATIVE). Merged via PR #11;
 > now wired into the check-ins service.
+> **Streak domain unit (MC-26):** `backend/src/domain/streaks/streak-calculator.ts` — pure module
+> (Consistency Streak, pause/Grace, restore) consuming scheduling output; cache sync pending.
 
 ## Phase 6 – AI Integration
 
