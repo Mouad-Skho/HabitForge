@@ -305,6 +305,17 @@ Each challenge records:
 - **Status:** [Decided]
 - **Date:** 2026-12-12
 
+### MC-26 — Pure Streak Calculator Domain Unit (C5.4)
+- **Topic:** Domain / Streaks — where progress metrics are computed and under which rules
+- **Phase:** 5 (Core Backend) · C5.4
+- **Scenario / Question:** C5.4 computes Consistency Streak (and later Full Completion Rate). Where does this logic live, and how do we handle the ambiguous cases: today's uncommitted occurrence, the source of scheduled days, the start bound, and when a scheduled day becomes an implicit `MISSED`?
+- **Options:** (A) compute streaks in the service from raw rows · (B) a pure `domain/streaks/streak-calculator.ts` consuming scheduling output + check-ins + pauses · (C) compute in the AI service
+- **My Choice:** (B) — a pure, DB-free unit. Sub-decisions: (س1) current streak counts up to the last occurrence whose window closed, today never breaks early; (س2) scheduled days are generated via `occurrencesInRange` (a scheduled day without a check-in becomes an implicit `MISSED` once elapsed); (س3) the window starts at `max(createdAt, streakResetOn)`; (س4) C5.4 returns streak only (current/best/total) — the completion rate is C5.5; (ن5) a scheduled day "elapses" at its editing deadline (`editingDeadlineUtc`), matching the approved generation of `MISSED`.
+- **My Justification:** Mirrors MC-22/MC-23/MC-24 (pure, testable, no IO) and honors the hard constraint that streaks are computed by the backend domain, **never by AI** (ctx §2.30). Generating occurrences reuses the DST-aware scheduler instead of duplicating calendar math; starting at `streakResetOn` respects the Restore-resets-streak rule while keeping `best`/history; using the editing deadline as the break point is consistent with the existing late/`MISSED` semantics.
+- **Mentor Verdict:** Confirmed — the unit emits a per-day trace (`SUCCESS|BREAK|EXCLUDED|GRACE`) so tests assert the *reason* per day, not only the totals. Pause days are EXCLUDED; the first scheduled day after a resume is a GRACE day (a `MISSED` there preserves the streak but stays eligible). Validated by ST-01..ST-10 plus the two worked examples in ctx §6.
+- **Status:** [Decided]
+- **Date:** 2026-12-12
+
 ---
 
 ## Rules for this log

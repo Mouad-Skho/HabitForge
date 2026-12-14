@@ -5,7 +5,7 @@
  *
  * Run:  npx tsx prisma/verify_all.ts
  */
-import { HabitStatus } from "@prisma/client";
+import { HabitStatus, type CheckInStatus } from "@prisma/client";
 import { DateTime } from "luxon";
 import { prisma } from "../src/config/prisma.js";
 import { loginUser, AuthError } from "../src/modules/auth/auth.service.js";
@@ -37,6 +37,11 @@ import {
   listCheckIns,
   ConflictError,
 } from "../src/modules/checkins/checkins.service.js";
+import {
+  calculateStreak,
+  type CheckInRecord,
+  type PauseRecord,
+} from "../src/domain/streaks/streak-calculator.js";
 
 type ErrorCtor = new (...args: never[]) => Error;
 
@@ -274,6 +279,92 @@ async function main(): Promise<void> {
   if (!isCheckInEditable(dailyTz, "2026-03-09", tue0800) && !isCheckInEditable(dailyTz, "2026-03-09", tue0801)) {
     ok("CW-04 blocked at/after deadline (Tue 08:00)");
   } else ko("CW-04 blocked at/after deadline");
+
+  // ---- 7b. Streak calculator (pure, C5.4 / MC-26) ----
+  console.log("\n-- streak calculator (pure) --");
+  const stCfg: ScheduleConfig = {
+    frequency: "DAILY" as ScheduleConfig["frequency"],
+    scheduledDays: [],
+    scheduledTime: { hour: 8, minute: 0 },
+    timezone: "UTC",
+  };
+  const ciOf = (localDate: string, status: CheckInStatus): CheckInRecord => ({ localDate, status });
+  const pauseOf = (fromIso: string, toIso: string | null): PauseRecord => ({
+    pausedAt: DateTime.fromISO(fromIso),
+    resumedAt: toIso ? DateTime.fromISO(toIso) : null,
+  });
+  const streakCase = (
+    since: string,
+    rows: CheckInRecord[],
+    now: DateTime,
+    pauses: PauseRecord[] = [],
+    baseline?: { bestStreak?: number },
+  ) => calculateStreak({ schedule: stCfg, checkIns: rows, pauses, sinceLocalDate: since, nowUtc: now, baseline });
+
+  const NOW12 = DateTime.fromISO("2026-03-12T07:00:00Z");
+  const NOW14 = DateTime.fromISO("2026-03-14T07:00:00Z");
+  const NOW15 = DateTime.fromISO("2026-03-15T07:00:00Z");
+
+  // ST-01 three consecutive full completions
+  const st01 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-11", "FULL_COMPLETED")], NOW12);
+  if (st01.currentStreak === 3 && st01.bestStreak === 3 && st01.totalCheckIns === 3) ok("ST-01 three consecutive completions");
+  else ko("ST-01 consecutive completions", JSON.stringify(st01));
+
+  // ST-02 STARTER preserves the streak
+  const st02 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "STARTER_COMPLETED"), ciOf("2026-03-11", "FULL_COMPLETED")], NOW12);
+  if (st02.currentStreak === 3) ok("ST-02 STARTER preserves the streak");
+  else ko("ST-02 STARTER preserves the streak", String(st02.currentStreak));
+
+  // ST-03 explicit MISSED breaks the streak in the middle
+  const st03 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-11", "MISSED")], NOW12);
+  if (st03.currentStreak === 0 && st03.bestStreak === 2) ok("ST-03 MISSED breaks the streak");
+  else ko("ST-03 MISSED breaks the streak", JSON.stringify(st03));
+
+  // ST-04 SCHEDULED_OFF between two successes does not break
+  const st04 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "SCHEDULED_OFF"), ciOf("2026-03-11", "FULL_COMPLETED")], NOW12);
+  if (st04.currentStreak === 2) ok("ST-04 SCHEDULED_OFF does not break");
+  else ko("ST-04 SCHEDULED_OFF does not break", String(st04.currentStreak));
+
+  // ST-05 days outside the schedule (SELECTED_DAYS Mon/Wed/Fri) are ignored
+  const selCfg: ScheduleConfig = { ...stCfg, frequency: "SELECTED_DAYS" as ScheduleConfig["frequency"], scheduledDays: [1, 3, 5] };
+  const st05 = calculateStreak({ schedule: selCfg, checkIns: [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-11", "FULL_COMPLETED"), ciOf("2026-03-13", "FULL_COMPLETED")], pauses: [], sinceLocalDate: "2026-03-09", nowUtc: NOW14 });
+  if (st05.currentStreak === 3) ok("ST-05 off-schedule days ignored (Mon/Wed/Fri)");
+  else ko("ST-05 off-schedule days ignored", String(st05.currentStreak));
+
+  // ST-06 paused days are excluded, streak preserved across the pause
+  const pauseCycle = [pauseOf("2026-03-11T00:00:00Z", "2026-03-13T00:00:00Z")];
+  const st06 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-13", "FULL_COMPLETED")], NOW14, pauseCycle);
+  if (st06.currentStreak === 3) ok("ST-06 paused days excluded, streak preserved");
+  else ko("ST-06 paused days excluded", JSON.stringify(st06));
+
+  // ST-07 resume GRACE: a MISSED on the first scheduled day preserves the streak
+  const st07 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-13", "MISSED")], NOW14, pauseCycle);
+  if (st07.currentStreak === 2) ok("ST-07 resume GRACE preserves streak on MISSED");
+  else ko("ST-07 resume GRACE (MISSED)", JSON.stringify(st07));
+
+  // ST-08 resume GRACE with a completion grows the streak normally
+  if (st06.currentStreak === 3) ok("ST-08 resume GRACE with completion grows streak");
+  else ko("ST-08 resume GRACE with completion", String(st06.currentStreak));
+
+  // ST-09 a MISSED after the GRACE day breaks for real
+  const st09 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-13", "MISSED"), ciOf("2026-03-14", "MISSED")], NOW15, pauseCycle);
+  if (st09.currentStreak === 0) ok("ST-09 MISSED after GRACE breaks the streak");
+  else ko("ST-09 MISSED after GRACE", String(st09.currentStreak));
+
+  // ST-10 restore: sinceLocalDate resets the streak but baseline best is preserved
+  const st10 = streakCase("2026-03-12", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "FULL_COMPLETED"), ciOf("2026-03-11", "FULL_COMPLETED"), ciOf("2026-03-12", "FULL_COMPLETED"), ciOf("2026-03-13", "FULL_COMPLETED")], NOW14, [], { bestStreak: 3 });
+  if (st10.currentStreak === 2 && st10.bestStreak === 3) ok("ST-10 restore resets streak, best preserved");
+  else ko("ST-10 restore resets streak", JSON.stringify(st10));
+
+  // §6 worked example 1: Mon Full, Tue Starter, Wed Starter, Thu Missed, Fri Full -> best 3, current 1
+  const ex1 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "STARTER_COMPLETED"), ciOf("2026-03-11", "STARTER_COMPLETED"), ciOf("2026-03-12", "MISSED"), ciOf("2026-03-13", "FULL_COMPLETED")], NOW14);
+  if (ex1.bestStreak === 3 && ex1.currentStreak === 1) ok("§6 example 1: best 3, current 1");
+  else ko("§6 example 1", JSON.stringify(ex1));
+
+  // §6 worked example 2: Mon Full, Tue Starter, Wed Off, Thu Full, Fri Missed -> survives Wed, breaks Fri
+  const ex2 = streakCase("2026-03-09", [ciOf("2026-03-09", "FULL_COMPLETED"), ciOf("2026-03-10", "STARTER_COMPLETED"), ciOf("2026-03-11", "SCHEDULED_OFF"), ciOf("2026-03-12", "FULL_COMPLETED"), ciOf("2026-03-13", "MISSED")], NOW14);
+  if (ex2.currentStreak === 0 && ex2.bestStreak === 3) ok("§6 example 2: survives Wed, breaks Fri");
+  else ko("§6 example 2", JSON.stringify(ex2));
 
   // ---- 8. Check-ins module (DB-backed, C5.3) ----
   console.log("\n-- check-ins (db) --");
