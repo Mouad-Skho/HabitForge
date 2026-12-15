@@ -8,7 +8,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="grid min-h-screen place-items-center bg-background">
-        <Spinner label="Chargement..." />
+        <Spinner label="Loading..." />
       </div>
     );
   }

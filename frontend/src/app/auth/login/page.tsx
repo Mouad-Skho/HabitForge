@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthLogo } from "@/components/AuthLogo";
 import { useAuth } from "../../../context/auth-context";
 import { ApiError } from "../../../lib/api";
 
@@ -24,49 +24,47 @@ export default function LoginPage() {
       await login({ email: email.trim(), password });
       navigate("/");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Connexion impossible");
+      setError(err instanceof ApiError ? err.message : "Unable to log in");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="animate-fade-up">
-      <div className="mb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-          Bon retour
-        </p>
-        <h1 className="mt-3 text-4xl">Se connecter</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Retrouve tes habitudes et ta série en cours.
-        </p>
+    <div>
+      <AuthLogo />
+      <div className="mb-7">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
+          Log in
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">Start with two minutes.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {error ? (
           <div
             role="alert"
-            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive"
           >
             {error}
           </div>
         ) : null}
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
             required
             autoComplete="email"
-            placeholder="toi@exemple.com"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
-        <div className="space-y-2.5">
-          <Label htmlFor="password">Mot de passe</Label>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
           <Input
             id="password"
             type="password"
@@ -79,20 +77,19 @@ export default function LoginPage() {
         </div>
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
-          {loading ? "Connexion..." : "Se connecter"}
-          {!loading ? <ArrowRight size={16} /> : null}
+          {loading ? "Logging in..." : "Log in"}
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        Pas encore de compte ?{" "}
-        <Link
-          to="/auth/register"
-          className="font-medium text-foreground underline-offset-4 hover:text-lime hover:underline"
-        >
-          Créer un compte
-        </Link>
-      </p>
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">or</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <Button asChild variant="outline" size="lg" className="w-full">
+        <Link to="/auth/register">Create an account</Link>
+      </Button>
     </div>
   );
 }

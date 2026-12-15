@@ -19,35 +19,34 @@ export default function NewHabitPage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7 animate-fade-up">
+    <div className="mx-auto max-w-2xl space-y-6">
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft size={16} /> Retour au tableau de bord
+        <ArrowLeft size={16} /> Back to Today
       </Link>
 
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-          Nouveau rituel
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          New ritual
         </p>
-        <h1 className="mt-2 text-4xl">Nouvelle habitude</h1>
+        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight sm:text-4xl">New habit</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Commence simple : 2 minutes suffisent. Tu pourras générer une action de démarrage IA juste
-          après.
+          Start simple: 2 minutes is enough. You can generate an AI starter action right after.
         </p>
       </div>
 
       {create.isError ? (
-        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {create.error?.message ?? "L'enregistrement a échoué. Vérifie les champs et réessaie."}
+        <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {create.error?.message ?? "Saving failed. Check the fields and try again."}
         </div>
       ) : null}
 
       <Card className="p-6 sm:p-8">
         <HabitForm
           submitting={create.isPending}
-          submitLabel="Créer l'habitude"
+          submitLabel="Create habit"
           onSubmit={(input) => create.mutate(input)}
         />
       </Card>

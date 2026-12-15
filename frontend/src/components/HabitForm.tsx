@@ -8,19 +8,19 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Habit, HabitFrequency, HabitInput, PreferredTime } from "../types";
 
 const DAYS = [
-  { value: 1, label: "Lun" },
-  { value: 2, label: "Mar" },
-  { value: 3, label: "Mer" },
-  { value: 4, label: "Jeu" },
-  { value: 5, label: "Ven" },
-  { value: 6, label: "Sam" },
-  { value: 7, label: "Dim" },
+  { value: 1, label: "Mon" },
+  { value: 2, label: "Tue" },
+  { value: 3, label: "Wed" },
+  { value: 4, label: "Thu" },
+  { value: 5, label: "Fri" },
+  { value: 6, label: "Sat" },
+  { value: 7, label: "Sun" },
 ];
 
 const PREFERRED: { value: PreferredTime; label: string }[] = [
-  { value: "MORNING", label: "Matin" },
-  { value: "AFTERNOON", label: "Après-midi" },
-  { value: "EVENING", label: "Soir" },
+  { value: "MORNING", label: "Morning" },
+  { value: "AFTERNOON", label: "Afternoon" },
+  { value: "EVENING", label: "Evening" },
 ];
 
 function toTimeInput(value: string | undefined): string {
@@ -66,45 +66,45 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="space-y-2.5">
-        <Label htmlFor="habit-title">Titre</Label>
+      <div className="space-y-2">
+        <Label htmlFor="habit-title">Title</Label>
         <Input
           id="habit-title"
           required
           maxLength={120}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ex : Lire 10 pages"
+          placeholder="E.g. Read 10 pages"
         />
       </div>
 
-      <div className="space-y-2.5">
-        <Label htmlFor="habit-goal">Objectif</Label>
+      <div className="space-y-2">
+        <Label htmlFor="habit-goal">Goal</Label>
         <Textarea
           id="habit-goal"
           required
           rows={3}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
-          placeholder="Pourquoi cette habitude ? Que veux-tu accomplir ?"
+          placeholder="Why this habit? What do you want to achieve?"
         />
       </div>
 
-      <div className="space-y-2.5">
-        <Label htmlFor="habit-frequency">Fréquence</Label>
+      <div className="space-y-2">
+        <Label htmlFor="habit-frequency">Frequency</Label>
         <Select
           id="habit-frequency"
           value={frequency}
           onChange={(e) => setFrequency(e.target.value as HabitFrequency)}
         >
-          <option value="DAILY">Tous les jours</option>
-          <option value="SELECTED_DAYS">Jours choisis</option>
+          <option value="DAILY">Every day</option>
+          <option value="SELECTED_DAYS">Selected days</option>
         </Select>
       </div>
 
       {frequency === "SELECTED_DAYS" ? (
-        <div className="space-y-2.5">
-          <Label>Jours</Label>
+        <div className="space-y-2">
+          <Label>Days</Label>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day) => {
               const active = scheduledDays.includes(day.value);
@@ -126,8 +126,8 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2.5">
-          <Label htmlFor="habit-time">Heure</Label>
+        <div className="space-y-2">
+          <Label htmlFor="habit-time">Time</Label>
           <Input
             id="habit-time"
             type="time"
@@ -135,8 +135,8 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
             onChange={(e) => setScheduledTime(e.target.value)}
           />
         </div>
-        <div className="space-y-2.5">
-          <Label htmlFor="habit-moment">Moment préféré</Label>
+        <div className="space-y-2">
+          <Label htmlFor="habit-moment">Preferred time</Label>
           <Select
             id="habit-moment"
             value={preferredTime}
@@ -151,9 +151,9 @@ export function HabitForm({ initial, submitting, submitLabel, onSubmit }: Props)
         </div>
       </div>
 
-      <div className="flex items-center justify-end border-t border-border/70 pt-5">
+      <div className="flex items-center justify-end border-t border-border pt-5">
         <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
-          {submitting ? "Enregistrement..." : submitLabel}
+          {submitting ? "Saving..." : submitLabel}
         </Button>
       </div>
     </form>

@@ -3,23 +3,23 @@ import type { CheckInStatus, HabitStatus } from "../types";
 
 const checkInStyles: Record<CheckInStatus, { label: string; className: string }> = {
   FULL_COMPLETED: {
-    label: "Complet",
-    className: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+    label: "Complete",
+    className: "border-primary/20 bg-primary/10 text-primary",
   },
   STARTER_COMPLETED: {
     label: "Starter",
-    className: "border-sky-400/25 bg-sky-400/10 text-sky-300",
+    className: "border-sky-600/20 bg-sky-500/10 text-sky-700 dark:border-sky-400/25 dark:text-sky-300",
   },
   MISSED: {
-    label: "Manqué",
-    className: "border-red-400/25 bg-red-400/10 text-red-300",
+    label: "Missed",
+    className: "border-destructive/20 bg-destructive/10 text-destructive",
   },
   SKIPPED: {
-    label: "Passé",
-    className: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+    label: "Skipped",
+    className: "border-highlight/20 bg-highlight/10 text-highlight",
   },
   SCHEDULED_OFF: {
-    label: "Repos",
+    label: "Rest",
     className: "border-border bg-secondary text-muted-foreground",
   },
 };
@@ -28,7 +28,7 @@ export function CheckInBadge({ status }: { status: CheckInStatus | null }) {
   if (!status) {
     return (
       <Badge variant="outline" className="text-muted-foreground">
-        À faire
+        To do
       </Badge>
     );
   }
@@ -39,14 +39,14 @@ export function CheckInBadge({ status }: { status: CheckInStatus | null }) {
 const habitStyles: Record<HabitStatus, { label: string; className: string }> = {
   ACTIVE: {
     label: "Active",
-    className: "border-lime/25 bg-lime/10 text-lime",
+    className: "border-primary/20 bg-primary/10 text-primary",
   },
   PAUSED: {
-    label: "En pause",
-    className: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+    label: "Paused",
+    className: "border-highlight/20 bg-highlight/10 text-highlight",
   },
   ARCHIVED: {
-    label: "Archivée",
+    label: "Archived",
     className: "border-border bg-secondary text-muted-foreground",
   },
 };

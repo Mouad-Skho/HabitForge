@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { HabitCard } from "../components/HabitCard";
+import { HeaderLeaves } from "../components/Botanical";
 import { Spinner } from "../components/Spinner";
 import { useAuth } from "../context/auth-context";
 import { aiApi, dashboardApi, habitsApi } from "../lib/api";
@@ -14,10 +15,10 @@ import type { CheckInStatus } from "../types";
 
 function greeting(): string {
   const hour = new Date().getHours();
-  if (hour < 6) return "Bonne nuit";
-  if (hour < 12) return "Bonjour";
-  if (hour < 18) return "Bon après-midi";
-  return "Bonsoir";
+  if (hour < 6) return "Good night";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function DashboardPage() {
@@ -53,11 +54,11 @@ export default function DashboardPage() {
     },
   });
 
-  if (isLoading) return <Spinner label="Chargement du tableau de bord..." />;
+  if (isLoading) return <Spinner label="Loading your dashboard..." />;
   if (isError || !data) {
     return (
-      <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-        Impossible de charger le tableau de bord.
+      <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        Unable to load the dashboard.
       </div>
     );
   }
@@ -71,69 +72,71 @@ export default function DashboardPage() {
   const weeklyTracked = weeklyCompleted + weeklyMissed;
   const weeklyPct = weeklyTracked > 0 ? Math.round((weeklyCompleted / weeklyTracked) * 100) : 0;
 
-  const firstName = user?.name?.split(" ")[0] ?? "toi";
-  const dateLabel = new Intl.DateTimeFormat("fr-FR", {
+  const firstName = user?.name?.split(" ")[0] ?? "there";
+  const dateLabel = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(new Date());
 
   return (
-    <div className="space-y-10 animate-fade-up">
-      {/* Hero */}
-      <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-lime shadow-[0_0_12px_rgba(198,242,78,0.8)]" />
-            <span className="capitalize">{dateLabel}</span>
+    <div className="space-y-9">
+      {/* Botanical header */}
+      <section className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(16,24,20,0.04)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,#e8f5ec_0%,#f3faf6_46%,#ffffff_100%)] dark:bg-[linear-gradient(112deg,#16342a_0%,#13201a_58%,#161d19_100%)]"
+        />
+        <HeaderLeaves className="pointer-events-none absolute -right-12 -top-12 h-60 w-[28rem] text-leaf sm:-right-8 sm:-top-16 sm:h-72" />
+        <div className="relative flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-9">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary/80">
+              {dateLabel}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Today</h1>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+              {greeting()}, {firstName}.{" "}
+              {data.todayPending > 0
+                ? `${data.todayPending} habit${data.todayPending === 1 ? "" : "s"} waiting. A small step is enough to keep the momentum.`
+                : "Everything is done for today. Enjoy the momentum and come back tomorrow."}
+            </p>
           </div>
-          <h1 className="mt-3 text-balance text-4xl leading-[1.02] sm:text-5xl">
-            {greeting()}, <span className="italic text-lime">{firstName}.</span>
-          </h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-            {data.todayPending > 0
-              ? `${data.todayPending} habitude(s) t'attendent aujourd'hui. Un petit pas suffit pour garder l'élan.`
-              : "Tout est validé pour aujourd'hui. Savoure l'élan et reviens demain."}
-          </p>
+          <Button asChild size="lg" className="shrink-0 self-start sm:self-auto">
+            <Link to="/habits/new">
+              <Plus size={16} /> New habit
+            </Link>
+          </Button>
         </div>
-        <Button asChild size="lg" className="shrink-0">
-          <Link to="/habits/new">
-            <Plus size={16} /> Nouvelle habitude
-          </Link>
-        </Button>
       </section>
 
       {/* Overview */}
       <section className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                Progression du jour
-              </p>
-              <CardTitle className="mt-1.5 font-display text-2xl font-normal">Aujourd&apos;hui</CardTitle>
-            </div>
-            <Badge className="border-lime/25 bg-lime/10 text-lime">{completion}%</Badge>
+            <CardTitle className="text-base font-semibold">Today&apos;s progress</CardTitle>
+            <Badge variant="secondary" className="text-primary">
+              {completion}%
+            </Badge>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center gap-6 sm:flex-row">
-              <ProgressRing value={completion} size={150}>
+              <ProgressRing value={completion} size={144}>
                 <div className="text-center">
-                  <p className="font-display text-4xl leading-none tabular-nums">
+                  <p className="text-3xl font-semibold leading-none tabular-nums">
                     {completion}
-                    <span className="text-lg text-muted-foreground">%</span>
+                    <span className="text-base text-muted-foreground">%</span>
                   </p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    complété
+                  <p className="mt-1.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    complete
                   </p>
                 </div>
               </ProgressRing>
 
               <div className="w-full flex-1 space-y-3">
-                <MetricRow label="Faites" value={data.todayCompleted} highlight />
-                <div className="h-px bg-border/70" />
-                <MetricRow label="En attente" value={data.todayPending} />
-                <div className="h-px bg-border/70" />
+                <MetricRow label="Done" value={data.todayCompleted} highlight />
+                <div className="h-px bg-border" />
+                <MetricRow label="Pending" value={data.todayPending} />
+                <div className="h-px bg-border" />
                 <MetricRow label="Total" value={data.totalHabits} />
               </div>
             </div>
@@ -143,13 +146,13 @@ export default function DashboardPage() {
         <Card className="lg:col-span-7">
           <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
             <div>
-              <CardTitle className="flex items-center gap-2 font-display text-2xl font-normal">
-                <Sparkles size={18} className="text-lime" /> Bilan de la semaine
+              <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                <Sparkles size={17} className="text-primary" /> Weekly review
               </CardTitle>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Coach IA
+                AI coach
                 {nudgeData
-                  ? ` · semaine du ${new Intl.DateTimeFormat("fr-FR", {
+                  ? ` · week of ${new Intl.DateTimeFormat("en-US", {
                       day: "numeric",
                       month: "long",
                     }).format(new Date(`${nudgeData.weekStart}T00:00:00`))}`
@@ -163,39 +166,39 @@ export default function DashboardPage() {
               disabled={nudge.isPending || nudgeQuery.isLoading}
             >
               <RefreshCw size={14} className={nudge.isPending ? "animate-spin" : ""} />
-              {nudgeData ? "Régénérer" : "Générer"}
+              {nudgeData ? "Regenerate" : "Generate"}
             </Button>
           </CardHeader>
           <CardContent>
             {nudge.isPending ? (
-              <Spinner label="Le coach analyse ta semaine..." />
+              <Spinner label="The coach is reviewing your week..." />
             ) : nudgeData ? (
               <div className="space-y-5">
                 {weeklyTracked > 0 ? (
-                  <div className="rounded-xl border border-border/70 bg-surface-2/50 p-4">
+                  <div className="rounded-xl border border-border bg-surface-2 p-4">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>Activité de la semaine</span>
+                      <span>Weekly activity</span>
                       <span className="tabular-nums text-foreground">{weeklyPct}%</span>
                     </div>
                     <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-secondary">
                       <div
-                        className="h-full bg-lime transition-[width] duration-700 ease-out"
+                        className="h-full bg-primary transition-[width] duration-700 ease-out"
                         style={{ width: `${weeklyPct}%` }}
                       />
                       <div
-                        className="h-full bg-destructive/60"
+                        className="h-full bg-highlight/40"
                         style={{ width: `${100 - weeklyPct}%` }}
                       />
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 text-muted-foreground">
-                        <span className="size-2 rounded-full bg-lime" />
+                        <span className="size-2 rounded-full bg-primary" />
                         <span className="tabular-nums text-foreground">{weeklyCompleted}</span>{" "}
-                        complétés
+                        completed
                       </span>
                       <span className="flex items-center gap-1.5 text-muted-foreground">
-                        <span className="size-2 rounded-full bg-destructive/60" />
-                        <span className="tabular-nums text-foreground">{weeklyMissed}</span> manqués
+                        <span className="size-2 rounded-full bg-highlight/40" />
+                        <span className="tabular-nums text-foreground">{weeklyMissed}</span> missed
                       </span>
                     </div>
                   </div>
@@ -205,7 +208,7 @@ export default function DashboardPage() {
                   <ul className="space-y-2.5 text-sm">
                     {nudgeData.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-lime" />
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
                         <span className="text-foreground/90">{item}</span>
                       </li>
                     ))}
@@ -213,9 +216,9 @@ export default function DashboardPage() {
                 ) : null}
 
                 {nudgeData.frictionPoints.length > 0 ? (
-                  <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3.5 text-sm text-amber-200/90">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-amber-300/80">
-                      Points de friction
+                  <div className="rounded-xl border border-highlight/20 bg-highlight/5 p-3.5 text-sm text-highlight">
+                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-highlight">
+                      Friction points
                     </p>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4">
                       {nudgeData.frictionPoints.map((item) => (
@@ -227,8 +230,8 @@ export default function DashboardPage() {
 
                 {nudgeData.nextWeekActions.length > 0 ? (
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                      Actions pour la semaine prochaine
+                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                      Actions for next week
                     </p>
                     <ol className="mt-2 space-y-1.5 text-sm">
                       {nudgeData.nextWeekActions.map((item, i) => (
@@ -244,17 +247,17 @@ export default function DashboardPage() {
                 ) : null}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-border/80 bg-surface-2/40 p-5">
+              <div className="rounded-xl border border-dashed border-border bg-surface-2 p-5">
                 <p className="text-sm text-muted-foreground">
-                  Génère ton premier bilan : le coach IA analysera tes check-ins et te proposera des
-                  actions concrètes pour la semaine.
+                  Generate your first review: the AI coach will analyze your check-ins and suggest
+                  concrete actions for the week ahead.
                 </p>
               </div>
             )}
 
             {nudge.isError ? (
               <p className="mt-3 text-sm text-destructive">
-                {nudge.error?.message ?? "La génération du bilan a échoué."}
+                {nudge.error?.message ?? "Generating the review failed."}
               </p>
             ) : null}
           </CardContent>
@@ -262,15 +265,15 @@ export default function DashboardPage() {
       </section>
 
       {/* Stat strip */}
-      <section className="grid grid-cols-3 divide-x divide-border/70 rounded-2xl border border-border/80 bg-card/50">
-        <StatCell label="Habitudes" value={data.totalHabits} />
-        <StatCell label="Meilleure série" value={`${data.bestCurrentStreak} j`} />
-        <StatCell label="Régularité" value={`${completion}%`} />
+      <section className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card">
+        <StatCell label="Habits" value={data.totalHabits} />
+        <StatCell label="Best streak" value={`${data.bestCurrentStreak} d`} highlight />
+        <StatCell label="Completion" value={`${completion}%`} />
       </section>
 
       {checkIn.isError ? (
-        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {checkIn.error?.message ?? "Le check-in a échoué. Réessaie."}
+        <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {checkIn.error?.message ?? "Check-in failed. Please try again."}
         </div>
       ) : null}
 
@@ -278,32 +281,31 @@ export default function DashboardPage() {
       <section id="habits" className="scroll-mt-24">
         <div className="mb-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-              Ton rituel
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Your ritual
             </p>
-            <h2 className="mt-1.5 text-3xl">Mes habitudes</h2>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">My habits</h2>
           </div>
           <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
             <Link to="/habits/new">
-              <Plus size={15} /> Ajouter
+              <Plus size={15} /> Add
             </Link>
           </Button>
         </div>
 
         {data.habits.length === 0 ? (
-          <Card className="border-dashed bg-card/40">
+          <Card className="border-dashed">
             <CardContent className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl bg-lime/10 text-lime">
+              <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
                 <Flame size={22} />
               </span>
-              <p className="font-display text-2xl">Aucune habitude pour l&apos;instant.</p>
+              <p className="text-xl font-semibold">No habits yet.</p>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Commence par une action de 2 minutes : c&apos;est suffisant pour créer
-                l&apos;élan.
+                Start with a 2-minute action. That is enough to build momentum.
               </p>
               <Button asChild className="mt-2">
                 <Link to="/habits/new">
-                  <Plus size={16} /> Créer ma première habitude
+                  <Plus size={16} /> Create my first habit
                 </Link>
               </Button>
             </CardContent>
@@ -340,8 +342,8 @@ function MetricRow({
       <span
         className={
           highlight
-            ? "font-display text-xl tabular-nums text-lime"
-            : "font-display text-xl tabular-nums text-foreground"
+            ? "text-lg font-semibold tabular-nums text-highlight"
+            : "text-lg font-semibold tabular-nums text-foreground"
         }
       >
         {value}
@@ -350,11 +352,27 @@ function MetricRow({
   );
 }
 
-function StatCell({ label, value }: { label: string; value: string | number }) {
+function StatCell({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string | number;
+  highlight?: boolean;
+}) {
   return (
     <div className="px-4 py-5 text-center sm:px-6">
-      <p className="font-display text-2xl leading-none tabular-nums sm:text-3xl">{value}</p>
-      <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+      <p
+        className={
+          highlight
+            ? "text-2xl font-semibold leading-none tabular-nums text-highlight sm:text-3xl"
+            : "text-2xl font-semibold leading-none tabular-nums sm:text-3xl"
+        }
+      >
+        {value}
+      </p>
+      <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </p>
     </div>

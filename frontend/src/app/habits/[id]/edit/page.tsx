@@ -28,30 +28,30 @@ export default function EditHabitPage() {
     },
   });
 
-  if (isLoading) return <Spinner label="Chargement..." />;
+  if (isLoading) return <Spinner label="Loading..." />;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7 animate-fade-up">
+    <div className="mx-auto max-w-2xl space-y-6">
       <Link
         to={`/habits/${habitId}`}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft size={16} /> Retour à l&apos;habitude
+        <ArrowLeft size={16} /> Back to habit
       </Link>
 
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-          Ajuster
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Adjust
         </p>
-        <h1 className="mt-2 text-4xl">Modifier l&apos;habitude</h1>
+        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight sm:text-4xl">Edit habit</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Les changements s&apos;appliquent aux prochaines occurrences.
+          Changes apply to upcoming occurrences.
         </p>
       </div>
 
       {update.isError ? (
-        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {update.error?.message ?? "L'enregistrement a échoué. Vérifie les champs et réessaie."}
+        <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {update.error?.message ?? "Saving failed. Check the fields and try again."}
         </div>
       ) : null}
 
@@ -59,7 +59,7 @@ export default function EditHabitPage() {
         <HabitForm
           initial={data?.habit}
           submitting={update.isPending}
-          submitLabel="Enregistrer"
+          submitLabel="Save changes"
           onSubmit={(input) => update.mutate(input)}
         />
       </Card>

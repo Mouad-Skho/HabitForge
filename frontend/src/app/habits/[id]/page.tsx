@@ -21,15 +21,15 @@ import { cn } from "@/lib/utils";
 import type { CheckIn, CheckInStatus, PreferredTime } from "../../../types";
 
 const preferredLabels: Record<PreferredTime, string> = {
-  MORNING: "Matin",
-  AFTERNOON: "Après-midi",
-  EVENING: "Soir",
+  MORNING: "Morning",
+  AFTERNOON: "Afternoon",
+  EVENING: "Evening",
 };
 
 const sourceLabels: Record<string, string> = {
-  AI: "IA",
-  TEMPLATE: "Modèle de secours",
-  USER: "Personnalisée",
+  AI: "AI",
+  TEMPLATE: "Fallback template",
+  USER: "Personalized",
 };
 
 export default function HabitDetailPage() {
@@ -77,11 +77,11 @@ export default function HabitDetailPage() {
     },
   });
 
-  if (isLoading) return <Spinner label="Chargement..." />;
+  if (isLoading) return <Spinner label="Loading..." />;
   if (isError || !data) {
     return (
-      <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-        Habitude introuvable.
+      <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        Habit not found.
       </div>
     );
   }
@@ -90,18 +90,20 @@ export default function HabitDetailPage() {
   const canCheckIn = habit.status === "ACTIVE";
 
   return (
-    <div className="space-y-7 animate-fade-up">
+    <div className="space-y-7">
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft size={16} /> Retour au tableau de bord
+        <ArrowLeft size={16} /> Back to Today
       </Link>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-balance text-4xl leading-tight">{habit.title}</h1>
+            <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              {habit.title}
+            </h1>
             <HabitStatusBadge status={habit.status} />
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -110,14 +112,14 @@ export default function HabitDetailPage() {
         </div>
         <Button asChild variant="outline" size="sm" className="shrink-0">
           <Link to={`/habits/${habit.id}/edit`}>
-            <Pencil size={15} /> Modifier
+            <Pencil size={15} /> Edit
           </Link>
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-border/70 rounded-2xl border border-border/80 bg-card/50">
-        <StatCell label="Série actuelle" value={`${habit.currentStreak} j`} highlight />
-        <StatCell label="Record" value={`${habit.bestStreak} j`} />
+      <div className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card">
+        <StatCell label="Current streak" value={`${habit.currentStreak} d`} highlight />
+        <StatCell label="Record" value={`${habit.bestStreak} d`} />
         <StatCell label="Check-ins" value={habit.totalCheckIns} />
       </div>
 
@@ -126,14 +128,14 @@ export default function HabitDetailPage() {
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
               <div>
-                <CardTitle className="flex items-center gap-2 font-display text-2xl font-normal">
-                  <Sparkles size={18} className="text-lime" /> Action de démarrage
+                <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                  <Sparkles size={17} className="text-primary" /> Starter action
                 </CardTitle>
                 <CardDescription className="mt-1.5">
                   2 minutes ·{" "}
                   {starterAction
                     ? sourceLabels[starterAction.source] ?? starterAction.source
-                    : "coach IA"}
+                    : "AI coach"}
                 </CardDescription>
               </div>
               <Button
@@ -143,12 +145,12 @@ export default function HabitDetailPage() {
                 disabled={generate.isPending}
               >
                 <RefreshCw size={14} className={generate.isPending ? "animate-spin" : ""} />
-                {starterAction ? "Régénérer" : "Générer"}
+                {starterAction ? "Regenerate" : "Generate"}
               </Button>
             </CardHeader>
             <CardContent>
               {generate.isPending ? (
-                <Spinner label="Le coach prépare ton action..." />
+                <Spinner label="The coach is preparing your action..." />
               ) : starterAction ? (
                 <div className="space-y-3">
                   <p className="text-lg leading-snug text-foreground">{starterAction.actionText}</p>
@@ -158,9 +160,9 @@ export default function HabitDetailPage() {
                     </p>
                   ) : null}
                   {starterAction.nextStep ? (
-                    <p className="rounded-xl border border-border/70 bg-surface-2/60 px-3.5 py-2.5 text-sm">
-                      <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                        Prochaine étape
+                    <p className="rounded-xl border border-border bg-surface-2 px-3.5 py-2.5 text-sm">
+                      <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                        Next step
                       </span>
                       <br />
                       <span className="text-foreground/90">{starterAction.nextStep}</span>
@@ -168,16 +170,16 @@ export default function HabitDetailPage() {
                   ) : null}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-border/80 bg-surface-2/40 p-5">
+                <div className="rounded-xl border border-dashed border-border bg-surface-2 p-5">
                   <p className="text-sm text-muted-foreground">
-                    Aucune action générée. Clique sur « Générer » pour obtenir une micro-action de 2
-                    minutes. Un modèle de secours prend le relais si l&apos;IA est indisponible.
+                    No action generated yet. Click “Generate” to get a 2-minute micro-action. A
+                    fallback template takes over if the AI is unavailable.
                   </p>
                 </div>
               )}
               {generate.isError ? (
                 <p className="mt-3 text-sm text-destructive">
-                  {generate.error?.message ?? "La génération a échoué."}
+                  {generate.error?.message ?? "Generation failed."}
                 </p>
               ) : null}
             </CardContent>
@@ -186,9 +188,9 @@ export default function HabitDetailPage() {
           {canCheckIn ? (
             <Card>
               <CardHeader>
-                <CardTitle className="font-display text-2xl font-normal">Check-in du jour</CardTitle>
+                <CardTitle className="text-lg font-semibold">Today&apos;s check-in</CardTitle>
                 <CardDescription>
-                  Valide ton action dès qu&apos;elle est faite, même les jours de faible énergie.
+                  Mark your action as done as soon as you complete it, even on low-energy days.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -196,11 +198,11 @@ export default function HabitDetailPage() {
                   rows={2}
                   value={reflectionNote}
                   onChange={(e) => setReflectionNote(e.target.value)}
-                  placeholder="Note de réflexion (optionnel)"
+                  placeholder="Reflection note (optional)"
                 />
                 {checkIn.isError ? (
                   <p className="text-sm text-destructive">
-                    {checkIn.error?.message ?? "Le check-in a échoué."}
+                    {checkIn.error?.message ?? "Check-in failed."}
                   </p>
                 ) : null}
                 <div className="flex flex-wrap gap-2">
@@ -209,7 +211,7 @@ export default function HabitDetailPage() {
                     disabled={checkIn.isPending}
                     onClick={() => checkIn.mutate("FULL_COMPLETED")}
                   >
-                    <Check size={14} /> Complété
+                    <Check size={14} /> Done
                   </Button>
                   <Button
                     size="sm"
@@ -225,7 +227,7 @@ export default function HabitDetailPage() {
                     disabled={checkIn.isPending}
                     onClick={() => checkIn.mutate("SKIPPED")}
                   >
-                    Passer
+                    Skip
                   </Button>
                 </div>
               </CardContent>
@@ -234,36 +236,34 @@ export default function HabitDetailPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-display text-2xl font-normal">Cette semaine</CardTitle>
-              <CardDescription>Ta régularité des 7 derniers jours.</CardDescription>
+              <CardTitle className="text-lg font-semibold">This week</CardTitle>
+              <CardDescription>Your consistency over the last 7 days.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <ActivityStrip checkIns={checkIns} />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-muted-foreground">
-                <LegendDot className="bg-lime" label="Complet" />
-                <LegendDot className="bg-sky-400" label="Starter" />
-                <LegendDot className="bg-amber-400" label="Passé" />
-                <LegendDot className="bg-destructive" label="Manqué" />
+                <LegendDot className="bg-primary" label="Complete" />
+                <LegendDot className="bg-sky-500" label="Starter" />
+                <LegendDot className="bg-highlight" label="Skipped" />
+                <LegendDot className="bg-destructive" label="Missed" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-display text-2xl font-normal">Historique récent</CardTitle>
+              <CardTitle className="text-lg font-semibold">Recent history</CardTitle>
             </CardHeader>
             <CardContent>
               {checkIns.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Aucun check-in pour l&apos;instant.
-                </p>
+                <p className="text-sm text-muted-foreground">No check-ins yet.</p>
               ) : (
-                <ul className="divide-y divide-border/70">
+                <ul className="divide-y divide-border">
                   {checkIns.map((ci) => (
                     <li key={ci.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="text-sm text-foreground/90">
-                          {new Date(ci.checkInDate).toLocaleDateString("fr-FR", {
+                          {new Date(ci.checkInDate).toLocaleDateString("en-US", {
                             weekday: "short",
                             day: "numeric",
                             month: "short",
@@ -287,32 +287,32 @@ export default function HabitDetailPage() {
         <aside className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="font-display text-xl font-normal">Détails</CardTitle>
+              <CardTitle className="text-base font-semibold">Details</CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="space-y-4 text-sm">
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                    Fréquence
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    Frequency
                   </dt>
                   <dd className="mt-1 text-foreground/90">
-                    {habit.frequency === "DAILY" ? "Tous les jours" : "Jours choisis"}{" "}
+                    {habit.frequency === "DAILY" ? "Every day" : "Selected days"}{" "}
                     {habit.frequency === "SELECTED_DAYS" && habit.scheduledDays.length > 0
                       ? `(${habit.scheduledDays.map(dayName).join(", ")})`
                       : ""}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                    Heure
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    Time
                   </dt>
                   <dd className="mt-1 text-foreground/90">
                     {habit.scheduledTime?.match(/\d{2}:\d{2}/)?.[0] ?? habit.scheduledTime}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                    Moment préféré
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    Preferred time
                   </dt>
                   <dd className="mt-1 text-foreground/90">
                     {preferredLabels[habit.preferredTime] ?? habit.preferredTime}
@@ -324,12 +324,12 @@ export default function HabitDetailPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-display text-xl font-normal">Gérer</CardTitle>
+              <CardTitle className="text-base font-semibold">Manage</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               {habit.status === "ACTIVE" ? (
                 <Button variant="outline" disabled={pause.isPending} onClick={() => pause.mutate()}>
-                  <Pause size={16} /> Mettre en pause
+                  <Pause size={16} /> Pause
                 </Button>
               ) : null}
               {habit.status === "PAUSED" ? (
@@ -338,7 +338,7 @@ export default function HabitDetailPage() {
                   disabled={resume.isPending}
                   onClick={() => resume.mutate()}
                 >
-                  <Play size={16} /> Reprendre
+                  <Play size={16} /> Resume
                 </Button>
               ) : null}
               {habit.status !== "ARCHIVED" ? (
@@ -346,9 +346,9 @@ export default function HabitDetailPage() {
                   variant="outline"
                   disabled={archive.isPending}
                   onClick={() => archive.mutate()}
-                  className="border-destructive/30 text-destructive hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
+                  className="border-destructive/30 text-destructive hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive"
                 >
-                  <Archive size={16} /> Archiver
+                  <Archive size={16} /> Archive
                 </Button>
               ) : null}
             </CardContent>
@@ -372,8 +372,8 @@ function StatCell({
     <div className="px-4 py-5 text-center sm:px-6">
       <p
         className={cn(
-          "font-display text-2xl leading-none tabular-nums sm:text-3xl",
-          highlight ? "text-lime" : "text-foreground",
+          "text-2xl font-semibold leading-none tabular-nums sm:text-3xl",
+          highlight ? "text-highlight" : "text-foreground",
         )}
       >
         {value}
@@ -395,19 +395,19 @@ function LegendDot({ className, label }: { className: string; label: string }) {
 }
 
 const statusCellStyles: Record<CheckInStatus, string> = {
-  FULL_COMPLETED: "border-lime/40 bg-lime/20 text-lime",
-  STARTER_COMPLETED: "border-sky-400/30 bg-sky-400/15 text-sky-200",
-  SKIPPED: "border-amber-400/30 bg-amber-400/15 text-amber-200",
-  MISSED: "border-destructive/30 bg-destructive/15 text-red-200",
-  SCHEDULED_OFF: "border-border bg-secondary/50 text-muted-foreground",
+  FULL_COMPLETED: "border-primary/25 bg-primary/10 text-primary",
+  STARTER_COMPLETED: "border-sky-600/25 bg-sky-500/10 text-sky-700 dark:border-sky-400/25 dark:text-sky-300",
+  SKIPPED: "border-highlight/25 bg-highlight/10 text-highlight",
+  MISSED: "border-destructive/25 bg-destructive/10 text-destructive",
+  SCHEDULED_OFF: "border-border bg-secondary text-muted-foreground",
 };
 
 const statusTitles: Record<CheckInStatus, string> = {
-  FULL_COMPLETED: "Complet",
+  FULL_COMPLETED: "Complete",
   STARTER_COMPLETED: "Starter",
-  SKIPPED: "Passé",
-  MISSED: "Manqué",
-  SCHEDULED_OFF: "Repos",
+  SKIPPED: "Skipped",
+  MISSED: "Missed",
+  SCHEDULED_OFF: "Rest",
 };
 
 function pad(n: number): string {
@@ -438,7 +438,7 @@ function ActivityStrip({ checkIns }: { checkIns: CheckIn[] }) {
       {days.map((d) => {
         const key = dateKey(d);
         const status = byDay.get(key) ?? null;
-        const weekday = new Intl.DateTimeFormat("fr-FR", { weekday: "short" })
+        const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short" })
           .format(d)
           .replace(".", "");
         return (
@@ -447,11 +447,11 @@ function ActivityStrip({ checkIns }: { checkIns: CheckIn[] }) {
               {weekday}
             </span>
             <div
-              title={status ? statusTitles[status] : "Aucun check-in"}
+              title={status ? statusTitles[status] : "No check-in"}
               className={cn(
                 "grid h-11 w-full place-items-center rounded-xl border text-sm tabular-nums",
-                status ? statusCellStyles[status] : "border-border bg-secondary/50 text-muted-foreground",
-                key === todayKey ? "ring-1 ring-lime/50" : "",
+                status ? statusCellStyles[status] : "border-border bg-secondary text-muted-foreground",
+                key === todayKey ? "ring-1 ring-primary/40" : "",
               )}
             >
               {d.getDate()}
@@ -464,5 +464,5 @@ function ActivityStrip({ checkIns }: { checkIns: CheckIn[] }) {
 }
 
 function dayName(day: number): string {
-  return ["", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"][day] ?? "";
+  return ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day] ?? "";
 }

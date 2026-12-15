@@ -46,7 +46,7 @@ export function ProgressRing({
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           className={cn(
-            "stroke-lime transition-[stroke-dashoffset] duration-700 ease-out",
+            "stroke-primary transition-[stroke-dashoffset] duration-700 ease-out",
             indicatorClassName,
           )}
         />

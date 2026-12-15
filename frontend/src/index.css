@@ -1,51 +1,93 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* Obsidian Editorial — design tokens                                  */
+/* HabitForge — light editorial design tokens                          */
 /* ------------------------------------------------------------------ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --radius: 0.9rem;
+  --radius: 0.85rem;
 
   /* Core surfaces */
-  --background: #08090b;
-  --foreground: #ece9e2;
-  --card: #101216;
-  --card-foreground: #ece9e2;
-  --popover: #0e1013;
-  --popover-foreground: #ece9e2;
+  --background: #f3f6f1;
+  --foreground: #1b2a22;
+  --card: #ffffff;
+  --card-foreground: #202923;
+  --popover: #ffffff;
+  --popover-foreground: #202923;
 
   /* Brand */
-  --primary: #c6f24e;
-  --primary-foreground: #0a0b0d;
-  --lime: #c6f24e;
+  --primary: #176b49;
+  --primary-strong: #238653;
+  --primary-foreground: #ffffff;
+
+  /* Warm highlight (streaks & completion) */
+  --highlight: #b66a16;
+
+  /* Soft mint (active navigation) */
+  --mint: #e4f2e9;
+
+  /* Decorative botanical leaves */
+  --leaf: #d3ebdd;
 
   /* Neutral layers */
-  --secondary: #16191d;
-  --secondary-foreground: #d8d5ce;
-  --muted: #121418;
-  --muted-foreground: #8b9099;
-  --accent: #1b1f24;
-  --accent-foreground: #f2efe9;
+  --secondary: #eef2ee;
+  --secondary-foreground: #202923;
+  --muted: #eef2ee;
+  --muted-foreground: #68747b;
+  --accent: #eef2ee;
+  --accent-foreground: #202923;
 
   /* Extras */
-  --surface: #0d0f12;
-  --surface-2: #14171b;
+  --surface: #ffffff;
+  --surface-2: #f7f9f7;
 
   /* Feedback */
-  --destructive: #f0555b;
-  --border: #24272d;
-  --input: #2a2e35;
-  --ring: #c6f24e;
+  --destructive: #b42318;
+  --border: #e1e9e2;
+  --input: #dbe5dc;
+  --ring: #176b49;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0f1411;
+  --foreground: #e8ede9;
+  --card: #161d19;
+  --card-foreground: #e8ede9;
+  --popover: #161d19;
+  --popover-foreground: #e8ede9;
+
+  --primary: #4cc38a;
+  --primary-strong: #5fd39a;
+  --primary-foreground: #07130d;
+  --highlight: #e0a35a;
+  --mint: #16342a;
+  --leaf: #1e3a2f;
+
+  --secondary: #1d2621;
+  --secondary-foreground: #dbe4dc;
+  --muted: #1a221e;
+  --muted-foreground: #97a29b;
+  --accent: #1d2621;
+  --accent-foreground: #eef2ec;
+
+  --surface: #161d19;
+  --surface-2: #131a16;
+
+  --destructive: #f0736f;
+  --border: #28332c;
+  --input: #2d3830;
+  --ring: #4cc38a;
 }
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -55,8 +97,11 @@
   --color-popover-foreground: var(--popover-foreground);
 
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-primary-foreground: var(--primary-foreground);
-  --color-lime: var(--lime);
+  --color-highlight: var(--highlight);
+  --color-mint: var(--mint);
+  --color-leaf: var(--leaf);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -95,9 +140,8 @@
     min-height: 100vh;
     background-color: var(--background);
     background-image:
-      radial-gradient(1100px 560px at 88% -12%, rgba(198, 242, 78, 0.06), transparent 62%),
-      radial-gradient(900px 520px at -8% 0%, rgba(255, 255, 255, 0.024), transparent 58%);
-    background-attachment: fixed;
+      radial-gradient(ellipse at 88% 3%, color-mix(in srgb, var(--leaf) 28%, transparent), transparent 34rem),
+      linear-gradient(180deg, color-mix(in srgb, var(--background) 88%, white), var(--background) 28rem);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -105,14 +149,27 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.02;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  main h1 {
+    letter-spacing: -0.045em;
+  }
+
+  main h2 {
+    letter-spacing: -0.035em;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: var(--lime);
+    background: var(--primary);
     color: var(--primary-foreground);
   }
 
@@ -124,12 +181,31 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #262a30;
+    background: #d8dad4;
     border-radius: 9999px;
     border: 2px solid var(--background);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #33383f;
+    background: #c7cabf;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: #33403a;
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: #3f4d46;
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main > div,
+  main > section {
+    animation: page-enter 360ms ease-out both;
   }
 }
 
@@ -140,52 +216,11 @@
   .text-pretty {
     text-wrap: pretty;
   }
-  .tracking-brand {
-    letter-spacing: 0.22em;
-  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-in {
-  animation: fade-in 0.4s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-fade-in {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto;
   }
 }

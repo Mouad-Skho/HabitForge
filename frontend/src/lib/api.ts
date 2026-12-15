@@ -91,6 +91,10 @@ export const dashboardApi = {
 };
 
 export const aiApi = {
+  chat: (input: {
+    message: string;
+    history: Array<{ role: "user" | "assistant"; content: string }>;
+  }) => request<{ reply: string; source: "AI" | "FALLBACK" }>("/ai/chat", { method: "POST", body: JSON.stringify(input) }),
   starterAction: (habitId: string) =>
     request<{ starterAction: StarterAction }>("/ai/starter-action", {
       method: "POST",
