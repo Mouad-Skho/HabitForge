@@ -175,6 +175,7 @@ Suggested branch pattern: `feature/<task-id>-<slug>` (e.g. `feature/c5.4-streak-
 | #11 | feature/c5.6-scheduling-occurrence | Pure scheduling occurrence + deadline policies (MC-22/23) | ✅ merged |
 | #12 | docs/c5.6-scheduling-merged | Mark C5.6 scheduling unit merged (#11) + sync PR log | ✅ merged |
 | #13 | feature/c5.3-checkin-api | C5.3 Check-in API (4 statuses, edit window) + route-surface alignment (MC-24/25) | ✅ merged |
+| #14 | feature/c5.4-streak-calculator | C5.4 pure streak calculator (MC-26) + regression tests; roadmap owner sync | ✅ merged |
 
 ## Open Decisions
 
