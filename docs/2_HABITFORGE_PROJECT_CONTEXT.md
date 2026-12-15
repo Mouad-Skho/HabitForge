@@ -29,6 +29,7 @@ Out of scope [Confirmed]: not a clinical/medical app; no real personal/medical d
 - **Daily Check-ins** with 4 statuses: Completed – 2-Min Starter; Completed – Full Habit; Missed/Skipped (optional reason); Paused/Scheduled Off. Optional reflection note. No conflicting check-ins for the same habit on the same date.
 - **Streak calculation & history**: Current Streak, Best Streak, history view. Computed by the Backend from real data, never by AI.
 - **Weekly Consistency Nudges (AI)**: analyze habits, check-ins, completion rate, streak changes, skip reasons. User can view, mark as read, mark as helpful, regenerate.
+- **Interactive AI Habit Coach (confirmed by user 2026-12-11)**: authenticated users can chat with the coach and receive practical habit suggestions. Express sends at most the last 10 turns and a minimal summary of that user's active/paused habits (title, goal, status, current streak) plus 7-day completed/missed totals. Do not send reflection notes or raw check-in history. Chat is not persisted in the database; the frontend holds the visible conversation in memory. AI must not compute authoritative streaks.
 - **Notifications** (in-app): daily check-in reminders, end-of-day prompts, weekly nudge ready, streak milestones, workspace updates.
 - **Workspace Dashboard**: total active habits, completed check-ins, streak overview, completion rate, recent nudges, activity, filters by habit/category/date.
 - **AI Starter Action generation** (Flask) with structured JSON output, validation, and fallback.
@@ -688,6 +689,7 @@ Only unresolved questions are listed here. Decisions already confirmed by the us
 - Known gaps: CORS, Starter Actions (C5.2), Completion Rate (C5.5), Late Check-in (C5.7), Shares/Coach/Workspaces (C5.8), AI endpoints (I6.*), full test coverage.
 
 **Done:**
+- User confirmed an interactive in-app AI coach chat with habit suggestions. Data-minimizing context and non-persistence policy selected.
 - Project brief analysis and requirements understanding.
 - Frontend framework chosen: React + Vite + TypeScript.
 - Bootcamp permission for React + Vite confirmed.
@@ -725,8 +727,8 @@ Only unresolved questions are listed here. Decisions already confirmed by the us
 - Simplicity Principle adopted (academic project, scalable structure).
 - Global Admin only; `workspace_role` limited to MEMBER / COACH.
 **Current task:**
-Local integration of Auth + Habits/Check-in + Dashboard on branch `feature/integrate-auth-core`.
-Status: implemented and green locally (typecheck, lint, Vitest 8/8, frontend build). Next: remaining domain tests (Completion Rate, deadlines/DST), Starter Actions module, then deployment.
+Interactive AI Coach chat (I6.8): authenticated chat UI/API, recent-turn context, minimal own-habit context, rate limit and fallback.
+Status: the protected chat page and API client are in the frontend; the authenticated Express route, Flask validation/generation route, per-user habit summary, rate limit, and fallback are implemented. `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` are empty locally, so live replies currently use the labeled fallback until an allowed provider is configured.
 
 **Pending:**
 - Confirm user's TypeScript comfort level.

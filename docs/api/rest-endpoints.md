@@ -73,10 +73,27 @@ Legend: **Access** = public / auth / role / owner / coach / Admin.
 | Nudges | POST | /api/nudges/:id/read | auth | – | 200 | |
 | Nudges | POST | /api/nudges/:id/helpful | auth | isHelpful | 200 | |
 | Nudges | POST | /api/nudges/regenerate | auth | – | 201 | AI regeneration |
+| AI Coach | POST | /api/ai/chat | auth | message,history[] | 200 | recent turns + minimal own-habit summary; no persistence |
 | Notifications | GET | /api/notifications | auth | – | 200 | ?unread |
 | Notifications | POST | /api/notifications/:id/read | auth | – | 200 | |
 | Notifications | POST | /api/notifications/read-all | auth | – | 200 | |
 | Dashboard | GET | /api/dashboard | auth | – | 200 | ?from&to&categoryId |
+
+### AI Coach contract (I6.8)
+
+`POST /api/ai/chat` requires the user's JWT. The frontend sends the current message and up to 10 recent turns:
+
+```json
+{
+  "message": "How can I make reading a daily habit?",
+  "history": [
+    { "role": "user", "content": "I want to read more." },
+    { "role": "assistant", "content": "What usually gets in the way?" }
+  ]
+}
+```
+
+The response is `{ "reply": "...", "source": "AI" | "FALLBACK" }`. Express derives a small habit summary from the authenticated user's own active/paused habits and recent completion totals. Do not accept habit context from the client, send reflection notes or raw check-in history, or persist chat turns.
 
 ## Open decisions impacting this file
 - Whether nudges are generated automatically or on demand (§12).

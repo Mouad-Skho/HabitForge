@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -31,3 +31,19 @@ class WeeklyNudgeResult(BaseModel):
     friction_points: list[str]
     next_week_actions: list[str]
     source: str = "FALLBACK"
+
+
+class CoachChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class CoachChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[CoachChatMessage] = Field(default_factory=list, max_length=10)
+    context: dict[str, Any] = Field(default_factory=dict)
+
+
+class CoachChatResult(BaseModel):
+    reply: str = Field(min_length=1, max_length=4000)
+    source: Literal["AI", "FALLBACK"]

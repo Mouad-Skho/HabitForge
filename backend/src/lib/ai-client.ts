@@ -15,6 +15,11 @@ const weeklyNudgeAiSchema = z.object({
   source: z.string().optional(),
 });
 
+const coachChatAiSchema = z.object({
+  reply: z.string().trim().min(1).max(4000),
+  source: z.enum(["AI", "FALLBACK"]),
+});
+
 export type StarterActionDraft = {
   actionText: string;
   explanation: string;
@@ -28,6 +33,8 @@ export type WeeklyNudgeDraft = {
   nextWeekActions: string[];
 };
 
+export type CoachChatMessage = { role: "user" | "assistant"; content: string };
+
 async function postJson<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T | null> {
   const baseUrl = process.env.AI_SERVICE_URL;
   if (!baseUrl) return null;
@@ -40,7 +47,7 @@ async function postJson<T>(path: string, body: unknown, schema: z.ZodType<T>): P
         "X-API-Key": process.env.AI_SERVICE_KEY ?? "",
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(16000),
     });
 
     if (!response.ok) return null;
@@ -79,4 +86,12 @@ export async function requestWeeklyNudge(
     frictionPoints: data.friction_points,
     nextWeekActions: data.next_week_actions,
   };
+}
+
+export async function requestCoachChat(input: {
+  message: string;
+  history: CoachChatMessage[];
+  context: Record<string, unknown>;
+}): Promise<{ reply: string; source: "AI" | "FALLBACK" } | null> {
+  return postJson("/coach-chat", input, coachChatAiSchema);
 }

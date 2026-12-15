@@ -1,12 +1,26 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
-import { generateStarterActionSchema } from "./ai.schema.js";
+import { coachChatSchema, generateStarterActionSchema } from "./ai.schema.js";
 import * as aiService from "./ai.service.js";
 
 export const aiRouter = Router();
 
+const coachChatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Trop de messages, réessaie dans quelques minutes." },
+});
+
 aiRouter.use(requireAuth);
+
+aiRouter.post("/chat", coachChatLimiter, validateBody(coachChatSchema), async (req, res) => {
+  const result = await aiService.chatWithCoach(req.user!.id, req.body);
+  res.json(result);
+});
 
 aiRouter.post("/starter-action", validateBody(generateStarterActionSchema), async (req, res) => {
   const starterAction = await aiService.generateStarterAction(req.user!.id, req.body.habitId);

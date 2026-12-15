@@ -97,6 +97,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | I6.5 | Express→Flask client + Zod validation of AI JSON | TBD | I6.3 | ⬜ |
 | I6.6 | Timeouts + rate limits | TBD | I6.5 | ⬜ |
 | I6.7 | Fallback (template/rule-based) when AI down | TBD | I6.5 | ⬜ |
+| I6.8 | Interactive AI Coach chat with recent turns, private habit summary, validation, rate limit, and fallback | TBD | I6.5 | 🚧 |
 
 ## Phase 7 – Frontend
 
@@ -113,6 +114,7 @@ Ownership model: **claim-based** — every task is open to both teammates. Leave
 | F7.9 | Weekly Nudge UI | TBD | I6.4 | ⬜ |
 | F7.10 | Admin & Coach workspaces | TBD | C5.8 | ⬜ |
 | F7.11 | Onboarding Wizard (last; wraps Habit creation + AI Starter Action) | TBD | F7.6, I6.3 | ⬜ |
+| F7.12 | Interactive AI Coach chat page, starter prompts, retry states, and API client | TBD | F7.4, I6.8 | ✅ |
 
 ## Phase 8 – Integration & Testing
 

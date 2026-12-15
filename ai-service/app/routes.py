@@ -1,8 +1,8 @@
 from flask import Blueprint, jsonify, request
 from pydantic import ValidationError
 
-from .schemas import StarterActionRequest, WeeklyNudgeRequest
-from .services import generate_starter_action, generate_weekly_nudge
+from .schemas import CoachChatRequest, StarterActionRequest, WeeklyNudgeRequest
+from .services import chat_with_coach, generate_starter_action, generate_weekly_nudge
 
 ai_bp = Blueprint("ai", __name__)
 
@@ -30,4 +30,15 @@ def weekly_nudge():
         return jsonify(error="invalid_input", details=exc.errors()), 422
 
     result = generate_weekly_nudge(payload.stats)
+    return jsonify(result.model_dump())
+
+
+@ai_bp.post("/coach-chat")
+def coach_chat():
+    try:
+        payload = CoachChatRequest.model_validate(_payload())
+    except ValidationError as exc:
+        return jsonify(error="invalid_input", details=exc.errors()), 422
+
+    result = chat_with_coach(payload)
     return jsonify(result.model_dump())
